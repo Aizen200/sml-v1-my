@@ -281,15 +281,34 @@ have: **Divisions**, **Recognition & Accreditation**, and **FAQ**. They carry ap
 else. Say the word and they go.
 
 ### Run it
-Next.js 16 (App Router) with React 19 and TypeScript.
+The project is two separate apps, each with its own `package.json`,
+`node_modules` and config:
+
+| Folder | What | Stack |
+|---|---|---|
+| `frontend/` | the website | Next.js 16 (App Router), React 19, TypeScript |
+| `backend/` | the API: region detection, translations, markets, prices | Express 5, PostgreSQL, Prisma 7 |
+
+They talk only over HTTP: the website reads `NEXT_PUBLIC_API_URL`
+(`frontend/.env.local`, default `http://localhost:4000`). If the API is down, the
+website falls back to the languages, rules and text bundled with it.
 
 ```bash
+# terminal 1: the API (first time: see backend/README.md for database setup)
+cd backend
+npm install
+npm run dev        # http://localhost:4000
+
+# terminal 2: the website
+cd frontend
 npm install
 npm run dev        # http://localhost:3000
-npm run build      # both routes prerender as static HTML
+npm run build      # every page in every language prerenders as static HTML
 npm run lint
 npm run typecheck
 ```
+
+The file paths below are inside `frontend/`.
 
 ### Files
 ```

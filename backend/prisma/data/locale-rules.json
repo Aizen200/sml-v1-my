@@ -1,0 +1,142 @@
+[
+  {
+    "country": "IN",
+    "region": "",
+    "locale": "hi"
+  },
+  {
+    "country": "BR",
+    "region": "",
+    "locale": "pt"
+  },
+  {
+    "country": "PT",
+    "region": "",
+    "locale": "pt"
+  },
+  {
+    "country": "AO",
+    "region": "",
+    "locale": "pt"
+  },
+  {
+    "country": "MZ",
+    "region": "",
+    "locale": "pt"
+  },
+  {
+    "country": "ES",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "MX",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "AR",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "CO",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "CL",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "PE",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "VE",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "EC",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "GT",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "CU",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "BO",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "DO",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "HN",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "PY",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "SV",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "NI",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "CR",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "PA",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "UY",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "PR",
+    "region": "",
+    "locale": "es"
+  },
+  {
+    "country": "IN",
+    "region": "MH",
+    "locale": "mr"
+  },
+  {
+    "country": "IN",
+    "region": "GJ",
+    "locale": "gu"
+  },
+  {
+    "country": "IN",
+    "region": "DH",
+    "locale": "gu"
+  }
+]

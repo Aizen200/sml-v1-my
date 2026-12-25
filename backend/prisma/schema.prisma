@@ -1,0 +1,127 @@
+// SML website backend — languages, translations and region rules.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  // NodeNext resolution wants explicit extensions on relative imports
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A language the site is offered in.
+model Locale {
+  /// short code used in URLs — en, hi, mr, gu, pt, es
+  code       String   @id @db.VarChar(8)
+  /// the name in the language itself, shown in the language menu
+  nativeName String   @map("native_name")
+  englishName String  @map("english_name")
+  /// BCP 47 tag for <html lang> and hreflang, e.g. mr-IN
+  tag        String
+  /// compact label for small screens
+  shortLabel String   @map("short_label")
+  isDefault  Boolean  @default(false) @map("is_default")
+  /// switched-off languages are hidden from the API without deleting them
+  enabled    Boolean  @default(true)
+  sortOrder  Int      @default(0) @map("sort_order")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  dictionary Dictionary?
+  rules      LocaleRule[]
+
+  @@map("locales")
+}
+
+/// All of one language's copy, as the nested object the website reads.
+model Dictionary {
+  localeCode String   @id @map("locale_code") @db.VarChar(8)
+  content    Json
+  /// bumped on every edit — doubles as the ETag
+  version    Int      @default(1)
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  locale Locale @relation(fields: [localeCode], references: [code], onDelete: Cascade)
+
+  @@map("dictionaries")
+}
+
+/// Which language a country — or one state within it — is sent to.
+model LocaleRule {
+  id         Int      @id @default(autoincrement())
+  /// ISO 3166-1 alpha-2, e.g. IN
+  country    String   @db.Char(2)
+  /// ISO 3166-2 subdivision, e.g. MH; empty string means the whole country.
+  /// Empty rather than NULL so the unique index below can't hold duplicates.
+  region     String   @default("") @db.VarChar(3)
+  localeCode String   @map("locale_code") @db.VarChar(8)
+  note       String?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  locale Locale @relation(fields: [localeCode], references: [code], onDelete: Cascade)
+
+  @@unique([country, region])
+  @@index([localeCode])
+  @@map("locale_rules")
+}
+
+/// IPinfo answers, kept so the same visitor IP is not looked up twice.
+model IpLookup {
+  ip        String   @id
+  /// null when IPinfo had no country for the address
+  country   String?  @db.Char(2)
+  fetchedAt DateTime @default(now()) @map("fetched_at")
+
+  @@map("ip_lookups")
+}
+
+/// Regional configuration — a market sets currency, contact details and the
+/// default language for the countries it serves (see lib/i18n/markets.ts).
+model Market {
+  /// ISO country code, or INTL for the catch-all market
+  code          String   @id @db.VarChar(8)
+  flag          String
+  /// ISO 4217, e.g. INR
+  currency      String   @db.Char(3)
+  defaultLocale String   @map("default_locale") @db.VarChar(8)
+  /// ISO 3166-1 alpha-2 codes this market serves; empty for the catch-all
+  countries     String[]
+  phone         String?
+  phoneHref     String?  @map("phone_href")
+  email         String?
+  address       String[]
+  /// a separate local website, if the market has one
+  website       String?
+  isDefault     Boolean  @default(false) @map("is_default")
+  sortOrder     Int      @default(0) @map("sort_order")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  prices ProductPrice[]
+
+  @@map("markets")
+}
+
+/// A product's price in one market, per pack size. Set by hand per market —
+/// these are regional prices, not exchange-rate conversions.
+model ProductPrice {
+  id          Int      @id @default(autoincrement())
+  /// the product's URL slug on the website, e.g. "bulton"
+  productSlug String   @map("product_slug")
+  marketCode  String   @map("market_code") @db.VarChar(8)
+  /// as printed on the pack, e.g. "500 gm"
+  packSize    String   @map("pack_size")
+  /// in the market's currency
+  amount      Decimal  @db.Decimal(12, 2)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  market Market @relation(fields: [marketCode], references: [code], onDelete: Cascade)
+
+  @@unique([productSlug, marketCode, packSize])
+  @@index([marketCode])
+  @@map("product_prices")
+}

@@ -1,0 +1,428 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+
+import { CONTACT } from '@/data/site'
+import { CheckCircle, ChevronDown, Close, Mail, WhatsApp } from '@/components/ui/icons'
+import { useI18n } from '@/components/i18n/I18nProvider'
+import { useMarket } from '@/components/i18n/MarketProvider'
+import { fmt } from '@/lib/i18n/config'
+import type { Dictionary } from '@/lib/i18n/dictionaries/en'
+import type { EnquirySubject } from './EnquiryProvider'
+
+type Copy = Dictionary['enquiry']
+
+interface Form {
+  name: string
+  email: string
+  phone: string
+  country: string
+  role: string
+  message: string
+}
+
+/** `role` starts on the first of the dictionary's roles — see the dialog */
+const EMPTY: Omit<Form, 'role'> = {
+  name: '',
+  email: '',
+  phone: '',
+  country: '',
+  message: '',
+}
+
+type Errors = Partial<Record<keyof Form, string>>
+
+/** Name, email and a number are the reply path — the rest is context. */
+function validate(form: Form, copy: Copy): Errors {
+  const errors: Errors = {}
+  if (form.name.trim().length < 2) errors.name = copy.errors.name
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
+    errors.email = copy.errors.email
+  }
+  // numbers arrive with country codes, spaces and dashes — count the digits
+  if (form.phone.replace(/\D/g, '').length < 7) {
+    errors.phone = copy.errors.phone
+  }
+  return errors
+}
+
+function subjectLine(subject: EnquirySubject, mail: Copy['mail']): string {
+  if (subject.product) return fmt(mail.subjectProduct, { product: subject.product })
+  if (subject.range) return fmt(mail.subjectRange, { range: subject.range })
+  return mail.subjectGeneral
+}
+
+/** The details, written out as the email body the team receives. */
+function bodyLines(form: Form, subject: EnquirySubject, mail: Copy['mail']): string {
+  const asked = subject.product
+    ? fmt(mail.askProduct, {
+        product: subject.product,
+        category: subject.category ? ` (${subject.category})` : '',
+      })
+    : subject.range
+      ? fmt(mail.askRange, { range: subject.range })
+      : mail.askGeneral
+
+  const lines = [mail.greeting, '', asked, '', mail.details, `${mail.name}: ${form.name.trim()}`]
+  lines.push(`${mail.email}: ${form.email.trim()}`)
+  lines.push(`${mail.phone}: ${form.phone.trim()}`)
+  if (form.country.trim()) lines.push(`${mail.country}: ${form.country.trim()}`)
+  lines.push(`${mail.role}: ${form.role}`)
+  if (subject.product) lines.push(`${mail.product}: ${subject.product}`)
+  if (subject.range) lines.push(`${mail.range}: ${subject.range}`)
+  if (form.message.trim()) lines.push('', mail.message, form.message.trim())
+  lines.push('', mail.thanks)
+
+  return lines.join('\n')
+}
+
+const FIELD =
+  'w-full rounded-lg border bg-white px-3.5 py-2.5 font-sans text-[0.9rem] text-[#193174] ' +
+  'outline-none transition-colors placeholder:text-[#193174]/35 ' +
+  'focus:border-[#43791f] focus:ring-2 focus:ring-[#43791f]/15'
+
+const borderFor = (error?: string) =>
+  error ? 'border-[#b3261e]/60' : 'border-[#193174]/14 hover:border-[#193174]/25'
+
+function Field({
+  label,
+  hint,
+  error,
+  className,
+  children,
+}: {
+  label: string
+  hint?: string
+  error?: string
+  className?: string
+  children: React.ReactNode
+}) {
+  return (
+    <label className={`flex flex-col gap-1.5 ${className ?? ''}`}>
+      <span className="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[#193174]/55">
+        {label}
+        {hint && <span className="ml-1.5 font-semibold normal-case tracking-normal text-[#193174]/35">{hint}</span>}
+      </span>
+      {children}
+      {error && <span className="text-[0.72rem] font-semibold text-[#b3261e]">{error}</span>}
+    </label>
+  )
+}
+
+export default function EnquiryDialog({
+  subject,
+  onClose,
+}: {
+  subject: EnquirySubject
+  onClose: () => void
+}) {
+  const copy = useI18n().t.enquiry
+  // the enquiry goes to, and offers the number of, the visitor's regional office
+  const { contact } = useMarket()
+  const [form, setForm] = useState<Form>(() => ({ ...EMPTY, role: copy.roles[0] }))
+  const [errors, setErrors] = useState<Errors>({})
+  const [sent, setSent] = useState(false)
+
+  const panelRef = useRef<HTMLDivElement>(null)
+  const firstFieldRef = useRef<HTMLInputElement>(null)
+  const doneRef = useRef<HTMLDivElement>(null)
+
+  /* the mailto is needed twice — on submit, and behind "open my email again"
+     on the confirmation, for the case where the handoff was blocked */
+  const mailto =
+    `mailto:${contact.email}` +
+    `?subject=${encodeURIComponent(subjectLine(subject, copy.mail))}` +
+    `&body=${encodeURIComponent(bodyLines(form, subject, copy.mail))}`
+
+  useEffect(() => {
+    /* the page behind must not scroll under the panel, Escape must close, Tab
+       must stay inside, and whatever opened the dialog gets focus back */
+    const opener = document.activeElement as HTMLElement | null
+    const bodyOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    firstFieldRef.current?.focus()
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (event.key !== 'Tab') return
+
+      const stops = panelRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button, input, select, textarea',
+      )
+      if (!stops || stops.length === 0) return
+
+      const first = stops[0]
+      const last = stops[stops.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = bodyOverflow
+      opener?.focus?.()
+    }
+  }, [onClose])
+
+  // the form is replaced by the confirmation, so focus has to follow it across
+  useEffect(() => {
+    if (sent) doneRef.current?.focus()
+  }, [sent])
+
+  const set = (key: keyof Form, value: string) => {
+    setForm((prev) => ({ ...prev, [key]: value }))
+    // drop the complaint as soon as the visitor starts fixing it
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev))
+  }
+
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    const found = validate(form, copy)
+    setErrors(found)
+    if (Object.keys(found).length > 0) {
+      const firstBad = (Object.keys(found) as (keyof Form)[])[0]
+      event.currentTarget.querySelector<HTMLElement>(`[name="${firstBad}"]`)?.focus()
+      return
+    }
+
+    /* There is no enquiry endpoint yet, so the details are handed to the
+       visitor's own mail client already written out — nothing is lost while the
+       inbox is being set up. Swapping this one line for a POST is all a
+       server-side handler would need. */
+    window.location.href = mailto
+    setSent(true)
+  }
+
+  const heading = sent ? copy.headingSent : copy.headingForm
+
+  return (
+    <div
+      className="fixed inset-0 z-[120] flex items-end justify-center bg-[#0d1a3a]/55 p-0 backdrop-blur-[2px] animate-scrim-in sm:items-center sm:p-4"
+      // a click that starts on the panel and drifts onto the scrim is not a dismissal
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={heading}
+        /* the panel is capped to the viewport and scrolls internally — a taller
+           panel inside a bottom-aligned scrim would push its own head off the
+           top of the screen, out of reach */
+        className="relative flex max-h-[94dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-2xl bg-[#f7f5ef] shadow-[0_24px_60px_rgba(13,26,58,0.35)] animate-panel-in sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={copy.close}
+          className="absolute right-3.5 top-3.5 grid h-8 w-8 place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/28 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <Close size={15} />
+        </button>
+
+        {/* the green band names the enquiry and, when there is one, the SKU it
+            came from — so the product is on the form before a word is typed */}
+        <div className="flex-none bg-[#43791f] px-5 py-5 pr-14 sm:px-7">
+          <span className="block text-[0.62rem] font-bold uppercase tracking-[0.2em] text-white/60">
+            {subject.product ? copy.kindProduct : subject.range ? copy.kindRange : copy.kindGeneral}
+          </span>
+          <h2 className="m-0 mt-1 text-[1.3rem] font-bold leading-snug text-white sm:text-[1.45rem]">
+            {heading}
+          </h2>
+
+          {(subject.product || subject.range) && (
+            <span className="mt-3 inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg bg-white/14 px-3 py-1.5">
+              <span className="text-[0.92rem] font-bold text-white">
+                {subject.product ?? subject.range}
+              </span>
+              {subject.category && (
+                <span className="text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-white/65">
+                  {subject.category}
+                </span>
+              )}
+            </span>
+          )}
+        </div>
+
+        {sent ? (
+          <div
+            ref={doneRef}
+            tabIndex={-1}
+            role="status"
+            className="flex-1 overflow-y-auto px-5 py-8 text-center outline-none sm:px-7"
+          >
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#43791f]/12 text-[#43791f]">
+              <CheckCircle size={26} />
+            </span>
+            <h3 className="m-0 mt-4 text-[1.1rem] font-bold text-[#193174]">
+              {fmt(copy.thanks, { name: form.name.trim().split(' ')[0] })}
+            </h3>
+            <p className="mx-auto mt-2 mb-0 max-w-[42ch] text-[0.88rem] leading-[1.7] text-[#193174]/60">
+              {fmt(copy.sentBody, {
+                about: subject.product ? fmt(copy.sentAbout, { product: subject.product }) : '',
+              })}
+            </p>
+
+            <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+              <a
+                href={mailto}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#43791f] px-5 py-2.5 text-[0.85rem] font-bold text-white transition-colors hover:bg-[#365f1a]"
+              >
+                <Mail size={15} /> {copy.openAgain}
+              </a>
+              <a
+                href={CONTACT.whatsapp}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#193174]/12 bg-white px-5 py-2.5 text-[0.85rem] font-bold text-[#193174] transition-colors hover:border-[#43791f]/40 hover:text-[#43791f]"
+              >
+                <WhatsApp size={15} /> {copy.whatsappInstead}
+              </a>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-5 cursor-pointer text-[0.8rem] font-bold text-[#193174]/50 transition-colors hover:text-[#193174]"
+            >
+              {copy.closeShort}
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={submit} noValidate className="flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+            <p className="m-0 mb-5 text-[0.86rem] leading-[1.65] text-[#193174]/60">
+              {copy.intro}
+            </p>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label={copy.fields.name} error={errors.name} className="sm:col-span-2">
+                <input
+                  ref={firstFieldRef}
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  placeholder={copy.fields.namePlaceholder}
+                  value={form.name}
+                  onChange={(e) => set('name', e.target.value)}
+                  aria-invalid={Boolean(errors.name)}
+                  className={`${FIELD} ${borderFor(errors.name)}`}
+                />
+              </Field>
+
+              <Field label={copy.fields.email} error={errors.email}>
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  placeholder="you@example.com"
+                  value={form.email}
+                  onChange={(e) => set('email', e.target.value)}
+                  aria-invalid={Boolean(errors.email)}
+                  className={`${FIELD} ${borderFor(errors.email)}`}
+                />
+              </Field>
+
+              <Field label={copy.fields.phone} error={errors.phone}>
+                <input
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  placeholder="+91 98765 43210"
+                  value={form.phone}
+                  onChange={(e) => set('phone', e.target.value)}
+                  aria-invalid={Boolean(errors.phone)}
+                  className={`${FIELD} ${borderFor(errors.phone)}`}
+                />
+              </Field>
+
+              <Field label={copy.fields.country} hint={copy.fields.optional}>
+                <input
+                  name="country"
+                  type="text"
+                  autoComplete="country-name"
+                  placeholder={copy.fields.countryPlaceholder}
+                  value={form.country}
+                  onChange={(e) => set('country', e.target.value)}
+                  className={`${FIELD} ${borderFor()}`}
+                />
+              </Field>
+
+              <Field label={copy.fields.role}>
+                {/* the native arrow is dropped so the control matches the text
+                    inputs beside it, and drawn back with the site's own chevron */}
+                <span className="relative block">
+                  <select
+                    name="role"
+                    value={form.role}
+                    onChange={(e) => set('role', e.target.value)}
+                    className={`${FIELD} ${borderFor()} cursor-pointer appearance-none pr-10`}
+                  >
+                    {copy.roles.map((role) => (
+                      <option key={role} value={role}>
+                        {role}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    size={15}
+                    className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#193174]/45"
+                  />
+                </span>
+              </Field>
+
+              <Field label={copy.fields.message} hint={copy.fields.optional} className="sm:col-span-2">
+                <textarea
+                  name="message"
+                  rows={3}
+                  placeholder={copy.fields.messagePlaceholder}
+                  value={form.message}
+                  onChange={(e) => set('message', e.target.value)}
+                  className={`${FIELD} ${borderFor()} resize-y leading-relaxed`}
+                />
+              </Field>
+            </div>
+
+            <button
+              type="submit"
+              className="mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#43791f] px-6 py-3.5 text-[0.9rem] font-bold text-white shadow-sm transition-all duration-250 hover:-translate-y-0.5 hover:bg-[#365f1a] hover:shadow-md"
+            >
+              <Mail size={15} /> {copy.submit}
+            </button>
+
+            {/* the form is the primary path, but a distributor on a phone would
+                rather just call — so both direct routes stay one tap away */}
+            <p className="m-0 mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[0.76rem] text-[#193174]/45">
+              <span>{copy.orReach}</span>
+              <a href={contact.phoneHref} className="font-bold text-[#193174]/70 hover:text-[#43791f]">
+                {contact.phone}
+              </a>
+              <span className="text-[#193174]/25">·</span>
+              <a
+                href={CONTACT.whatsapp}
+                target="_blank"
+                rel="noopener"
+                className="font-bold text-[#193174]/70 hover:text-[#43791f]"
+              >
+                WhatsApp
+              </a>
+            </p>
+          </form>
+        )}
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "code": "en",
+    "nativeName": "English",
+    "englishName": "English",
+    "tag": "en",
+    "shortLabel": "EN",
+    "isDefault": true
+  },
+  {
+    "code": "hi",
+    "nativeName": "हिन्दी",
+    "englishName": "Hindi",
+    "tag": "hi-IN",
+    "shortLabel": "हि",
+    "isDefault": false
+  },
+  {
+    "code": "mr",
+    "nativeName": "मराठी",
+    "englishName": "Marathi",
+    "tag": "mr-IN",
+    "shortLabel": "म",
+    "isDefault": false
+  },
+  {
+    "code": "gu",
+    "nativeName": "ગુજરાતી",
+    "englishName": "Gujarati",
+    "tag": "gu-IN",
+    "shortLabel": "ગુ",
+    "isDefault": false
+  },
+  {
+    "code": "pt",
+    "nativeName": "Português",
+    "englishName": "Portuguese",
+    "tag": "pt-BR",
+    "shortLabel": "PT",
+    "isDefault": false
+  },
+  {
+    "code": "es",
+    "nativeName": "Español",
+    "englishName": "Spanish",
+    "tag": "es",
+    "shortLabel": "ES",
+    "isDefault": false
+  }
+]
