@@ -14,7 +14,7 @@ import { DEFAULT_MARKETS, MARKET_COOKIE, marketForCountry } from '@/lib/i18n/mar
  *
  *  1. Every page opens in the visitor's language — `/` and `/en` both go to
  *     `/mr` from Maharashtra, `/pt` from Brazil — until they pick one from the
- *     language menu, which wins from then on. Search engines are never moved
+ *     language menu, which wins for as long as they stay in that country. Search engines are never moved
  *     off a language URL, or they could only index the one for their country.
  *  2. A visitor without a region cookie gets one — the market (currency,
  *     contact details) their country belongs to.
@@ -67,12 +67,11 @@ interface Visitor {
   fromBackend: boolean
 }
 
-async function detectVisitor(request: NextRequest): Promise<Visitor> {
+async function detectVisitor(request: NextRequest, preferred?: Locale): Promise<Visitor> {
   const { searchParams } = request.nextUrl
   const dev = process.env.NODE_ENV !== 'production'
   const devCountry = dev ? searchParams.get('country')?.toUpperCase() : undefined
   const devRegion = dev ? searchParams.get('region')?.toUpperCase() : undefined
-  const preferred = request.cookies.get(LOCALE_COOKIE)?.value
 
   // 1. ask the backend
   try {
@@ -106,7 +105,7 @@ async function detectVisitor(request: NextRequest): Promise<Visitor> {
   const country = devCountry || countryFrom(request.headers)
   const region = devCountry ? devRegion : regionFrom(request.headers)
   return {
-    locale: hasLocale(routing.locales, preferred) ? preferred : localeForPlace(country, region),
+    locale: preferred ?? localeForPlace(country, region),
     market: marketForCountry(country, DEFAULT_MARKETS).code,
     fromBackend: false,
   }
@@ -150,7 +149,14 @@ export async function proxy(request: NextRequest) {
   const urlLocale = pathname.split('/')[1]
   const hasLanguage = hasLocale(routing.locales, urlLocale)
   const market = request.cookies.get(MARKET_COOKIE)?.value
-  const picked = hasLocale(routing.locales, request.cookies.get(LOCALE_COOKIE)?.value)
+  const last = readDetected(request)
+  const country = countryFrom(request.headers)
+
+  // a pick holds in the country it was made in: `last` was recorded on the page
+  // the menu was used from, so a different country (or no record) retires it
+  const pick = request.cookies.get(LOCALE_COOKIE)?.value
+  const sameCountry = last !== null && (last.place === STAND_IN || last.place.split('-')[0] === (country ?? ''))
+  const picked = sameCountry && hasLocale(routing.locales, pick) ? pick : undefined
   const mayMove = hasLanguage && !picked && isPageVisit(request)
 
   // language in the URL, region known, and nobody to move — nothing to detect
@@ -158,18 +164,16 @@ export async function proxy(request: NextRequest) {
 
   const dev = process.env.NODE_ENV !== 'production'
   const standIn = dev && searchParams.has('country')
-  const country = countryFrom(request.headers)
   const place = standIn ? STAND_IN : country ? `${country}-${regionFrom(request.headers) ?? ''}` : ''
   const day = String(Math.floor(Date.now() / 86_400_000))
 
-  const last = readDetected(request)
   const remembered =
     last && !picked && !standIn && last.day === day &&
     // with no place header, development asks every time so a VPN switch shows
     ((dev && last.place === STAND_IN) || (last.place === place && (place !== '' || !dev)))
   const visitor: Visitor = remembered
     ? { locale: last.locale, market: last.market, fromBackend: false }
-    : await detectVisitor(request)
+    : await detectVisitor(request, picked)
 
   // the development stand-ins shouldn't follow the visitor into the redirect
   if (standIn && (!hasLanguage || mayMove)) {
@@ -199,13 +203,17 @@ export async function proxy(request: NextRequest) {
       sameSite: 'lax',
     })
   }
-  if (!picked && visitor.locale && (visitor.fromBackend || standIn)) {
-    response.cookies.set(DETECTED_COOKIE, [place, visitor.locale, visitor.market, day].join('.'), {
+  if (!picked && !remembered) {
+    // the place is always recorded, but day 0 makes the next page ask the backend again
+    const asked = visitor.fromBackend || standIn
+    const value = [place, visitor.locale ?? routing.defaultLocale, visitor.market, asked ? day : '0'].join('.')
+    response.cookies.set(DETECTED_COOKIE, value, {
       path: '/',
       maxAge: standIn ? STAND_IN_MAX_AGE : DETECTED_MARKET_MAX_AGE,
       sameSite: 'lax',
       httpOnly: true,
     })
+    if (pick) response.cookies.delete(LOCALE_COOKIE)
   }
   return response
 }
