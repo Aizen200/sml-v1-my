@@ -1,6 +1,6 @@
 import { hasLocale } from 'next-intl'
 import createMiddleware from 'next-intl/middleware'
-import type { NextRequest } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server'
 
 import { LOCALE_COOKIE, routing, type Locale } from '@/i18n/routing'
 import { API_URL } from '@/lib/api'
@@ -12,15 +12,18 @@ import { DEFAULT_MARKETS, MARKET_COOKIE, marketForCountry } from '@/lib/i18n/mar
  * next-intl handles the language in the URL but knows nothing about location,
  * so this adds two things, the way apple.com does by region:
  *
- *  1. A URL without a language (`/`, `/products`) is redirected to the right
- *     one — `/mr` from Maharashtra, `/pt` from Brazil.
+ *  1. Every page opens in the visitor's language — `/` and `/en` both go to
+ *     `/mr` from Maharashtra, `/pt` from Brazil — until they pick one from the
+ *     language menu, which wins from then on. Search engines are never moved
+ *     off a language URL, or they could only index the one for their country.
  *  2. A visitor without a region cookie gets one — the market (currency,
  *     contact details) their country belongs to.
  *
- * Both answers come from the backend's /api/detect, asked once per visitor:
- * after that the cookies answer, so the backend isn't called on every page. If
- * the backend is slow or down, the same rules run here from the bundled
- * config, so a visitor is never stuck waiting on it.
+ * Both answers come from the backend's /api/detect and are remembered in a
+ * cookie with the place they were for, so the backend is asked again only when
+ * the visitor's place changes, or once a day. If the backend is slow or down,
+ * the same rules run here from the bundled config, so a visitor is never stuck
+ * waiting on it.
  *
  * In development, `?country=BR` (and `?country=IN&region=MH` for a state)
  * stands in for the CDN's geo headers.
@@ -34,6 +37,14 @@ import { DEFAULT_MARKETS, MARKET_COOKIE, marketForCountry } from '@/lib/i18n/mar
 const DETECT_TIMEOUT_MS = process.env.NODE_ENV === 'production' ? 800 : 3500
 /** a detected region is a guess, so it is re-checked monthly; a picked one lasts a year */
 const DETECTED_MARKET_MAX_AGE = 60 * 60 * 24 * 30
+
+/** what was detected, and for where: `<place>.<locale>.<market>.<day>` */
+const DETECTED_COOKIE = 'NEXT_DETECTED'
+/** the place recorded for the development stand-ins, so they last past the redirect */
+const STAND_IN = 'test'
+const STAND_IN_MAX_AGE = 60 * 10
+
+const BOT = /bot|crawl|spider|slurp|externalhit|preview|lighthouse|whatsapp|embedly/i
 
 /** headers the backend needs to see the visitor as this server saw them */
 const FORWARDED = [
@@ -52,6 +63,8 @@ interface Visitor {
   /** null leaves the choice to next-intl, which reads the browser's languages */
   locale: Locale | null
   market: string
+  /** false when the backend didn't answer, so the next page asks it again */
+  fromBackend: boolean
 }
 
 async function detectVisitor(request: NextRequest): Promise<Visitor> {
@@ -81,7 +94,9 @@ async function detectVisitor(request: NextRequest): Promise<Visitor> {
     })
     if (res.ok) {
       const data = (await res.json()) as { locale?: string; market?: string }
-      if (hasLocale(routing.locales, data.locale) && data.market) return { locale: data.locale, market: data.market }
+      if (hasLocale(routing.locales, data.locale) && data.market) {
+        return { locale: data.locale, market: data.market, fromBackend: true }
+      }
     }
   } catch {
     // timed out or unreachable — fall through to the local rules
@@ -93,6 +108,7 @@ async function detectVisitor(request: NextRequest): Promise<Visitor> {
   return {
     locale: hasLocale(routing.locales, preferred) ? preferred : localeForPlace(country, region),
     market: marketForCountry(country, DEFAULT_MARKETS).code,
+    fromBackend: false,
   }
 }
 
@@ -109,29 +125,86 @@ const intlMiddleware = (locale: Locale | null) =>
     alternateLinks: false,
   })
 
+interface Detected {
+  place: string
+  locale: Locale
+  market: string
+  day: string
+}
+
+function readDetected(request: NextRequest): Detected | null {
+  const [place, locale, market, day] = request.cookies.get(DETECTED_COOKIE)?.value.split('.') ?? []
+  return hasLocale(routing.locales, locale) && market && day ? { place, locale, market, day } : null
+}
+
+/**
+ * Whether a URL that names a language may be swapped for the visitor's own: a
+ * person opening a page, not a crawler, and not the in-page navigation the
+ * language menu uses.
+ */
+const isPageVisit = (request: NextRequest) =>
+  request.headers.get('sec-fetch-dest') === 'document' && !BOT.test(request.headers.get('user-agent') ?? '')
+
 export async function proxy(request: NextRequest) {
-  const hasLanguage = hasLocale(routing.locales, request.nextUrl.pathname.split('/')[1])
-  const hasMarket = request.cookies.has(MARKET_COOKIE)
+  const { pathname, searchParams } = request.nextUrl
+  const urlLocale = pathname.split('/')[1]
+  const hasLanguage = hasLocale(routing.locales, urlLocale)
+  const market = request.cookies.get(MARKET_COOKIE)?.value
+  const picked = hasLocale(routing.locales, request.cookies.get(LOCALE_COOKIE)?.value)
+  const mayMove = hasLanguage && !picked && isPageVisit(request)
 
-  // the common case: language in the URL, region already known — nothing to detect
-  if (hasLanguage && hasMarket) return intlMiddleware(null)(request)
+  // language in the URL, region known, and nobody to move — nothing to detect
+  if (hasLanguage && market && !mayMove) return intlMiddleware(null)(request)
 
-  const visitor = await detectVisitor(request)
-  if (!hasLanguage) {
-    // the development stand-ins shouldn't follow the visitor into the redirect
-    request.nextUrl.searchParams.delete('country')
-    request.nextUrl.searchParams.delete('region')
+  const dev = process.env.NODE_ENV !== 'production'
+  const standIn = dev && searchParams.has('country')
+  const country = countryFrom(request.headers)
+  const place = standIn ? STAND_IN : country ? `${country}-${regionFrom(request.headers) ?? ''}` : ''
+  const day = String(Math.floor(Date.now() / 86_400_000))
+
+  const last = readDetected(request)
+  const remembered =
+    last && !picked && !standIn && last.day === day &&
+    // with no place header, development asks every time so a VPN switch shows
+    ((dev && last.place === STAND_IN) || (last.place === place && (place !== '' || !dev)))
+  const visitor: Visitor = remembered
+    ? { locale: last.locale, market: last.market, fromBackend: false }
+    : await detectVisitor(request)
+
+  // the development stand-ins shouldn't follow the visitor into the redirect
+  if (standIn && (!hasLanguage || mayMove)) {
+    searchParams.delete('country')
+    searchParams.delete('region')
   }
 
-  const response = intlMiddleware(visitor.locale)(request)
-  // the redirect depends on who is asking, so a shared cache must not reuse it
-  if (!hasLanguage) response.headers.set('Vary', 'Accept-Language, Cookie')
+  let response: NextResponse
+  if (mayMove && visitor.locale && visitor.locale !== urlLocale) {
+    const url = request.nextUrl.clone()
+    url.pathname = `/${visitor.locale}${pathname.slice(urlLocale.length + 1)}`
+    response = NextResponse.redirect(url)
+  } else {
+    response = intlMiddleware(visitor.locale)(request)
+  }
+  // a redirect depends on who is asking, so no cache may reuse it
+  if (response.headers.has('location')) {
+    response.headers.set('Cache-Control', 'private, no-store')
+    response.headers.set('Vary', 'Accept-Language, Cookie')
+  }
 
-  if (!hasMarket) {
+  // a region the visitor chose themselves stays; one that was detected follows them
+  if (!market || (last && market === last.market && market !== visitor.market)) {
     response.cookies.set(MARKET_COOKIE, visitor.market, {
       path: '/',
       maxAge: DETECTED_MARKET_MAX_AGE,
       sameSite: 'lax',
+    })
+  }
+  if (!picked && visitor.locale && (visitor.fromBackend || standIn)) {
+    response.cookies.set(DETECTED_COOKIE, [place, visitor.locale, visitor.market, day].join('.'), {
+      path: '/',
+      maxAge: standIn ? STAND_IN_MAX_AGE : DETECTED_MARKET_MAX_AGE,
+      sameSite: 'lax',
+      httpOnly: true,
     })
   }
   return response
