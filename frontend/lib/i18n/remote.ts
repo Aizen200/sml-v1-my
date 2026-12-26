@@ -1,8 +1,9 @@
 import 'server-only'
+import { cache } from 'react'
 
 import { API_URL } from '@/lib/api'
-import type { Locale } from './config'
-import type { Market } from './markets'
+import type { Locale } from '@/i18n/routing'
+import { DEFAULT_MARKETS, type Market } from './markets'
 
 /**
  * Server-side reads from the backend. Each one is cached by Next for
@@ -33,8 +34,8 @@ export async function fetchDictionary(lang: Locale): Promise<unknown | null> {
   return data?.content && typeof data.content === 'object' ? data.content : null
 }
 
-/** The markets (regional configuration) as stored in the database, or null. */
-export async function fetchMarkets(): Promise<Market[] | null> {
+/** The markets (regional configuration) from the database, or the bundled defaults. */
+export const getMarkets = cache(async (): Promise<Market[]> => {
   const data = await getJson<{ markets?: Market[] }>('/api/markets', 'markets')
-  return Array.isArray(data?.markets) && data.markets.length > 0 ? data.markets : null
-}
+  return Array.isArray(data?.markets) && data.markets.length > 0 ? data.markets : DEFAULT_MARKETS
+})

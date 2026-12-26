@@ -568,14 +568,22 @@ export const PRODUCTS: Product[] = [
  * A family holds one or more sub-ranges; `cat` is the catalogue category the
  * sub-range draws from, or null when the range has no SKUs in PRODUCTS yet.
  */
+/** ids double as message keys: `families` and `subRanges` in messages/*.json */
+export type FamilyId =
+  | 'crop-nutrition'
+  | 'crop-protection'
+  | 'other-insecticides'
+  | 'pgr'
+  | 'biologicals'
+
 export interface ProductSub {
-  id: string
+  id: ProductCategory
   label: string
   cat: ProductCategory | null
 }
 
 export interface ProductFamily {
-  id: string
+  id: FamilyId
   label: string
   subs: ProductSub[]
 }

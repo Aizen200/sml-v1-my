@@ -1,39 +1,28 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
+import { useLocale, useTranslations, type Locale } from 'next-intl'
 import { useCallback, useId, useRef, useState } from 'react'
 
 import { useDismiss } from '@/hooks/useDismiss'
 
-import {
-  LOCALE_COOKIE,
-  LOCALE_META,
-  LOCALES,
-  switchLocaleInPath,
-  type Locale,
-} from '@/lib/i18n/config'
+import { usePathname, useRouter } from '@/i18n/navigation'
+import { routing } from '@/i18n/routing'
+import { LOCALE_META } from '@/lib/i18n/config'
 import { Check, ChevronDown, Globe } from '@/components/ui/icons'
-import { useI18n } from './I18nProvider'
-
-/** a year — long enough that a returning visitor keeps their pick */
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365
-
-/** the proxy reads this on every unprefixed visit and skips detection */
-function rememberLocale(lang: Locale) {
-  document.cookie = `${LOCALE_COOKIE}=${lang}; path=/; max-age=${COOKIE_MAX_AGE}; samesite=lax`
-}
 
 /**
- * The language menu. Picking a language stores it in a cookie, which outranks
- * region detection from then on, and reopens the same page in that language —
- * same path, query and hash.
+ * The language menu. Picking a language reopens the same page in that language —
+ * same path, query and hash — and next-intl stores it in a cookie, which
+ * outranks region detection from then on.
  *
  * `bar` sits in the dark announcement strip and opens downward; `footer` sits
  * at the foot of the page and opens upward.
  */
 export default function LanguageSwitcher({ variant = 'bar' }: { variant?: 'bar' | 'footer' }) {
-  const { lang, t } = useI18n()
+  const lang = useLocale()
+  const t = useTranslations('language')
   const pathname = usePathname()
+  const router = useRouter()
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const menuId = useId()
@@ -42,11 +31,10 @@ export default function LanguageSwitcher({ variant = 'bar' }: { variant?: 'bar' 
 
   const choose = (next: Locale) => {
     setOpen(false)
-    rememberLocale(next)
     if (next === lang) return
     const { search, hash } = window.location
-    // a full load, not a client transition: the root layout (and <html lang>) changes with the locale
-    window.location.assign(`${switchLocaleInPath(pathname, next)}${search}${hash}`)
+    // next-intl swaps the language in the URL and remembers the choice in its cookie
+    router.replace(`${pathname}${search}${hash}`, { locale: next })
   }
 
   const isBar = variant === 'bar'
@@ -59,7 +47,7 @@ export default function LanguageSwitcher({ variant = 'bar' }: { variant?: 'bar' 
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={`${t.language.label}: ${LOCALE_META[lang].english}`}
+        aria-label={`${t('label')}: ${LOCALE_META[lang].english}`}
         className={
           isBar
             ? 'flex items-center gap-1.5 text-white/80 hover:text-white transition-colors font-medium cursor-pointer'
@@ -84,15 +72,15 @@ export default function LanguageSwitcher({ variant = 'bar' }: { variant?: 'bar' 
         <ul
           id={menuId}
           role="listbox"
-          aria-label={t.language.choose}
+          aria-label={t('choose')}
           className={`absolute z-[60] min-w-[180px] list-none m-0 p-1.5 rounded-xl bg-white shadow-[0_14px_34px_rgba(25,49,116,0.22)] ring-1 ring-[#193174]/10 ${
             isBar ? 'right-0 top-[calc(100%+10px)]' : 'left-0 bottom-[calc(100%+10px)]'
           }`}
         >
           <li className="px-3 pt-1.5 pb-2 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#193174]/45">
-            {t.language.choose}
+            {t('choose')}
           </li>
-          {LOCALES.map((code) => {
+          {routing.locales.map((code) => {
             const active = code === lang
             return (
               <li key={code} role="option" aria-selected={active}>

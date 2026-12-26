@@ -1,20 +1,18 @@
 'use client'
 
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
 import { BROCHURE_URL, NAV_LINKS } from '@/data/site'
 import { Download, Globe } from '@/components/ui/icons'
 import { useEnquiry } from '@/components/enquiry/EnquiryProvider'
-import { useI18n } from '@/components/i18n/I18nProvider'
 import LanguageSwitcher from '@/components/i18n/LanguageSwitcher'
 import RegionSwitcher from '@/components/i18n/RegionSwitcher'
-import { localizePath } from '@/lib/i18n/config'
+import { Link, usePathname } from '@/i18n/navigation'
 
 export default function Header() {
   const { open: openEnquiry } = useEnquiry()
-  const { lang, t } = useI18n()
+  const t = useTranslations('header')
 
   // Mobile navbar rides transparent over the dark hero, then turns solid once scrolled.
   const [scrolled, setScrolled] = useState(false)
@@ -29,7 +27,7 @@ export default function Header() {
   // The dark hero only exists on the homepage — everywhere else the navbar sits
   // on a light page, so it starts in its solid state and never changes on scroll.
   const pathname = usePathname()
-  const solid = scrolled || pathname !== `/${lang}`
+  const solid = scrolled || pathname !== '/'
 
   return (
     <>
@@ -50,8 +48,8 @@ export default function Header() {
                 className="flex items-center gap-1.5 text-white/80 hover:text-white transition-colors font-medium"
               >
                 <Download size={12} />
-                <span className="hidden sm:inline text-[11px]">{t.header.downloadCatalogue}</span>
-                <span className="sm:hidden text-[11px]">{t.header.catalogue}</span>
+                <span className="hidden sm:inline text-[11px]">{t('downloadCatalogue')}</span>
+                <span className="sm:hidden text-[11px]">{t('catalogue')}</span>
               </a>
               <span className="text-white/30" aria-hidden="true">|</span>
               {/* the region-detected language, and the way to change it */}
@@ -71,7 +69,7 @@ export default function Header() {
           <div className="w-full max-w-[1240px] px-4 mx-auto flex items-center justify-between">
 
             {/* Logo — whitened over the hero on mobile, natural brand colours once scrolled */}
-            <Link href={localizePath('/#top', lang)} aria-label={t.header.homeLabel} className="flex-none">
+            <Link href="/#top" aria-label={t('homeLabel')} className="flex-none">
               <img
                 src="/sml-logo.svg"
                 alt="SML Limited"
@@ -89,7 +87,7 @@ export default function Header() {
                     href={link.href}
                     className="text-[0.9rem] font-semibold text-[#193174]/85 relative py-1 transition-colors duration-200 hover:text-[#43791f] after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-[2px] after:bg-[#43791f] after:scale-x-0 after:origin-right after:transition-transform after:duration-300 hover:after:scale-x-100 hover:after:origin-left"
                   >
-                    {t.header.nav[link.key]}
+                    {t(`nav.${link.key}`)}
                   </a>
                 </li>
               ))}
@@ -100,7 +98,7 @@ export default function Header() {
               href="#solutions"
               className="hidden md:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#43791f] hover:bg-[#365f1a] text-white text-sm font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 ml-6"
             >
-              {t.header.exploreProducts}
+              {t('exploreProducts')}
             </a>
 
             {/* Mobile — Enquiry pill: white over the hero, brand green on the white navbar */}
@@ -113,7 +111,7 @@ export default function Header() {
                   : 'bg-white text-[#193174] shadow-lg'
               }`}
             >
-              {t.header.enquiry}
+              {t('enquiry')}
             </button>
 
           </div>
@@ -122,7 +120,7 @@ export default function Header() {
 
       {/* ─── MOBILE BOTTOM TAB BAR ──────────────────────────────────────────── */}
       <nav
-        aria-label={t.header.mobileNavLabel}
+        aria-label={t('mobileNavLabel')}
         className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-2px_16px_rgba(0,0,0,0.07)]"
         style={{ height: '60px' }}
       >
@@ -137,7 +135,7 @@ export default function Header() {
               <circle cx="12" cy="8" r="4" />
               <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
             </svg>
-            <span className="text-[9px] font-semibold uppercase tracking-wide leading-none">{t.header.tabs.about}</span>
+            <span className="text-[9px] font-semibold uppercase tracking-wide leading-none">{t('tabs.about')}</span>
           </a>
 
           {/* Products */}
@@ -151,14 +149,14 @@ export default function Header() {
               <rect x="14" y="14" width="7" height="7" rx="1" />
               <rect x="3" y="14" width="7" height="7" rx="1" />
             </svg>
-            <span className="text-[9px] font-semibold uppercase tracking-wide leading-none">{t.header.tabs.products}</span>
+            <span className="text-[9px] font-semibold uppercase tracking-wide leading-none">{t('tabs.products')}</span>
           </a>
 
           {/* Centre — logo mark, jumps to the world footprint map */}
           <div className="flex items-center justify-center">
             <a
               href="#footprint"
-              aria-label={t.header.tabs.footprint}
+              aria-label={t('tabs.footprint')}
               className="flex items-center justify-center rounded-full bg-white border border-slate-200 shadow-[0_4px_14px_rgba(25,49,116,0.18)] active:scale-90 transition-transform -translate-y-3"
               style={{ width: '52px', height: '52px' }}
             >
@@ -172,7 +170,7 @@ export default function Header() {
             className="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-[#193174] active:scale-90 transition-all"
           >
             <Globe size={20} strokeWidth={2} />
-            <span className="text-[9px] font-semibold uppercase tracking-wide leading-none">{t.header.tabs.presence}</span>
+            <span className="text-[9px] font-semibold uppercase tracking-wide leading-none">{t('tabs.presence')}</span>
           </a>
 
           {/* Brochure */}
@@ -183,7 +181,7 @@ export default function Header() {
             className="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-[#193174] active:scale-90 transition-all"
           >
             <Download size={20} strokeWidth={2} />
-            <span className="text-[9px] font-semibold uppercase tracking-wide leading-none">{t.header.tabs.brochure}</span>
+            <span className="text-[9px] font-semibold uppercase tracking-wide leading-none">{t('tabs.brochure')}</span>
           </a>
 
         </div>

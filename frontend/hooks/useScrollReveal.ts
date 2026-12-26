@@ -10,8 +10,11 @@ import { prefersReducedMotion } from '@/lib/reducedMotion'
  * observer mounted once at the root covers every section regardless of which
  * module scoped its class names. Elements are unobserved as they land — the
  * reveal is a one-shot entrance, not a scroll-linked effect.
+ *
+ * Runs again whenever `pathname` changes, since navigating without a full page
+ * load brings in elements the first pass never saw.
  */
-export function useScrollReveal(): void {
+export function useScrollReveal(pathname: string): void {
   useEffect(() => {
     const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
 
@@ -33,5 +36,5 @@ export function useScrollReveal(): void {
 
     els.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
-  }, [])
+  }, [pathname])
 }

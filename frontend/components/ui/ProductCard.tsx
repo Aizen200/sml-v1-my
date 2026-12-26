@@ -1,9 +1,10 @@
 'use client'
 
+import { useLocale, useTranslations } from 'next-intl'
+
 import { ArrowRight } from '@/components/ui/icons'
 import { productSlug } from '@/data/products'
-import { useI18n } from '@/components/i18n/I18nProvider'
-import { localizePath } from '@/lib/i18n/config'
+import { getPathname } from '@/i18n/navigation'
 
 export interface ProductCardProps {
   name: string
@@ -26,11 +27,12 @@ export default function ProductCard({
   delay = 0,
 }: ProductCardProps) {
   const slug = productSlug(name)
-  const { lang, t } = useI18n()
+  const locale = useLocale()
+  const t = useTranslations('catalogue')
 
   return (
     <a 
-      href={localizePath(`/product/${slug}`, lang)}
+      href={getPathname({ href: `/product/${slug}`, locale })}
       className="block text-inherit no-underline group h-full"
       style={delay ? { animationDelay: `${delay}ms` } : undefined}
     >
@@ -48,7 +50,7 @@ export default function ProductCard({
               className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-350 ease-out"
             />
           ) : (
-            <span className="text-slate-300 text-xs">{t.catalogue.noImage}</span>
+            <span className="text-slate-300 text-xs">{t('noImage')}</span>
           )}
         </div>
         <div className="flex flex-col flex-1 p-5">
@@ -64,12 +66,12 @@ export default function ProductCard({
             </p>
           ) : (
             <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed mb-4">
-              {t.catalogue.defaultNote}
+              {t('defaultNote')}
             </p>
           )}
           {showLink ? (
             <span className="mt-auto pt-2 text-xs font-bold text-[#43791f] inline-flex items-center gap-1">
-              {t.catalogue.viewDetails}
+              {t('viewDetails')}
               <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
             </span>
           ) : null}

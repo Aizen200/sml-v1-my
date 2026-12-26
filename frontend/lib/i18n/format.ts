@@ -1,20 +1,7 @@
-import { LOCALE_META, type Locale } from './config'
+import type { Locale } from '@/i18n/routing'
+import { LOCALE_META } from './config'
 
-/** A country's name in the reader's language — `BR` in Hindi → "ब्राज़ील". */
-export function countryName(code: string, lang: Locale): string {
-  try {
-    return new Intl.DisplayNames([LOCALE_META[lang].tag], { type: 'region' }).of(code) ?? code
-  } catch {
-    return code
-  }
-}
-
-/** A price in the market's currency, written the reader's way — ₹1,250.00 / R$ 1.250,00. */
-export function formatPrice(amount: number, currency: string, lang: Locale): string {
-  return new Intl.NumberFormat(LOCALE_META[lang].tag, { style: 'currency', currency }).format(amount)
-}
-
-/** Just the currency's symbol in the reader's language — INR → ₹. */
+/** Just the currency's symbol in the reader's language — INR → ₹. next-intl only formats whole amounts. */
 export function currencySymbol(currency: string, lang: Locale): string {
   try {
     return (

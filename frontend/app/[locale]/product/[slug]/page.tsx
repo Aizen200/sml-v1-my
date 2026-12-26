@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { hasLocale } from 'next-intl'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { PRODUCTS, productSlug, type Product } from '@/data/products'
 import { PRODUCT_DETAILS } from '@/data/product-details'
@@ -8,40 +9,40 @@ import ProductBenefits from '@/components/ui/ProductBenefits'
 import RegionalPrice from '@/components/i18n/RegionalPrice'
 import EnquiryButton from '@/components/enquiry/EnquiryButton'
 import { BROCHURE_URL, CONTACT } from '@/data/site'
-import { fmt, hasLocale, localizePath } from '@/lib/i18n/config'
-import { getDictionary } from '@/lib/i18n/dictionaries'
+import { getPathname, Link } from '@/i18n/navigation'
+import { routing } from '@/i18n/routing'
 import { alternates } from '@/lib/i18n/metadata'
 
 type Props = {
-  params: Promise<{ lang: string; slug: string }>
+  params: Promise<{ locale: string; slug: string }>
 }
 
 const findProduct = (slug: string) => PRODUCTS.find((p) => productSlug(p.name) === slug)
 
-// the layout supplies `lang`, so each product is built once per language
+// the layout supplies `locale`, so each product is built once per language
 export async function generateStaticParams() {
   return PRODUCTS.map((product) => ({ slug: productSlug(product.name) }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { lang, slug } = await params
-  if (!hasLocale(lang)) return {}
-  const t = (await getDictionary(lang))
+  const { locale, slug } = await params
+  if (!hasLocale(routing.locales, locale)) return {}
+  const t = await getTranslations({ locale })
   const product = findProduct(slug)
-  if (!product) return { title: t.meta.productNotFoundTitle }
+  if (!product) return { title: t('meta.productNotFoundTitle') }
 
   const detail = PRODUCT_DETAILS[product.name]
-  const category = t.categories[product.cat]
+  const category = t(`categories.${product.cat}`)
   return {
-    title: fmt(t.meta.productTitle, { name: product.name, category }),
+    title: t('meta.productTitle', { name: product.name, category }),
     description: detail?.composition
-      ? fmt(t.meta.productDescriptionWithComposition, {
+      ? t('meta.productDescriptionWithComposition', {
           name: product.name,
           composition: detail.composition,
           category,
         })
-      : fmt(t.meta.productDescription, { name: product.name, category: category.toLowerCase() }),
-    alternates: alternates(lang, `/product/${slug}`),
+      : t('meta.productDescription', { name: product.name, category: category.toLowerCase() }),
+    alternates: alternates(locale, `/product/${slug}`),
   }
 }
 
@@ -58,34 +59,35 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 }
 
 export default async function ProductDetailPage({ params }: Props) {
-  const { lang, slug } = await params
+  const { locale, slug } = await params
   // the layout has already 404'd any other value — this only narrows the type
-  if (!hasLocale(lang)) return null
-  const dict = (await getDictionary(lang))
-  const t = dict.product
+  if (!hasLocale(routing.locales, locale)) return null
+  setRequestLocale(locale)
+  const t = await getTranslations('product')
+  const tCategory = await getTranslations('categories')
   const product = findProduct(slug)
 
   if (!product) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center bg-[#f7f5ef] py-24">
-        <h1 className="text-2xl font-bold text-[#193174] mb-4">{t.notFound}</h1>
-        <a href={localizePath('/products', lang)} className="inline-flex items-center gap-2 text-sm font-bold text-[#43791f]">
-          <ArrowLeft size={16} /> {t.backToTheCatalogue}
+        <h1 className="text-2xl font-bold text-[#193174] mb-4">{t('notFound')}</h1>
+        <a href={getPathname({ href: '/products', locale })} className="inline-flex items-center gap-2 text-sm font-bold text-[#43791f]">
+          <ArrowLeft size={16} /> {t('backToTheCatalogue')}
         </a>
       </div>
     )
   }
 
   const detail = PRODUCT_DETAILS[product.name]
-  const category = dict.categories[product.cat]
+  const category = tCategory(product.cat)
   const related = PRODUCTS.filter((p) => p.cat === product.cat && p.name !== product.name).slice(0, 4)
 
   const specs: { label: string; value: string }[] = [
-    { label: t.spec.name, value: product.name },
-    { label: t.spec.category, value: category },
-    ...(detail?.composition ? [{ label: t.spec.composition, value: detail.composition }] : []),
-    ...(detail?.packs ? [{ label: t.spec.packs, value: detail.packs }] : []),
-    { label: t.spec.manufacturer, value: t.spec.manufacturerValue },
+    { label: t('spec.name'), value: product.name },
+    { label: t('spec.category'), value: category },
+    ...(detail?.composition ? [{ label: t('spec.composition'), value: detail.composition }] : []),
+    ...(detail?.packs ? [{ label: t('spec.packs'), value: detail.packs }] : []),
+    { label: t('spec.manufacturer'), value: t('spec.manufacturerValue') },
   ]
 
   /* wa.me carries the opening message in ?text — the chat therefore starts with
@@ -100,10 +102,10 @@ export default async function ProductDetailPage({ params }: Props) {
     <main className="bg-[#f7f5ef] pt-32 pb-20">
       <div className="max-w-[1180px] w-[calc(100%-2.6rem)] mx-auto">
         <a
-          href={localizePath('/products', lang)}
+          href={getPathname({ href: '/products', locale })}
           className="inline-flex items-center gap-1.5 text-[0.8rem] font-bold text-[#193174]/70 hover:text-[#43791f] transition-colors mb-6"
         >
-          <ArrowLeft size={14} /> {t.backToCatalogue}
+          <ArrowLeft size={14} /> {t('backToCatalogue')}
         </a>
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,400px)_1fr] gap-6 lg:gap-9 items-start">
@@ -128,11 +130,11 @@ export default async function ProductDetailPage({ params }: Props) {
                      only the product fills more of it */
                   <img
                     src={product.img}
-                    alt={fmt(t.packShotAlt, { name: product.name })}
+                    alt={t('packShotAlt', { name: product.name })}
                     className="max-h-full max-w-full object-contain scale-[1.15]"
                   />
                 ) : (
-                  <span className="text-[#193174]/30 text-sm">{t.packShotSoon}</span>
+                  <span className="text-[#193174]/30 text-sm">{t('packShotSoon')}</span>
                 )}
               </div>
             </div>
@@ -150,7 +152,7 @@ export default async function ProductDetailPage({ params }: Props) {
               {detail?.packs && (
                 <div className="mt-3.5">
                   <span className="block text-[0.62rem] font-bold uppercase tracking-[0.2em] text-white/65">
-                    {t.packSizes}
+                    {t('packSizes')}
                   </span>
                   {/* the pack list is published as a pipe-separated run — each
                       size is set as its own chip so the options scan at a glance */}
@@ -178,7 +180,7 @@ export default async function ProductDetailPage({ params }: Props) {
                 subject={{ product: product.name, category }}
                 className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-2 px-5 py-3 text-[0.85rem] font-bold text-white bg-[#43791f] hover:bg-[#365f1a] rounded-lg shadow-sm transition-colors cursor-pointer"
               >
-                <Mail size={15} /> {t.sendEnquiry}
+                <Mail size={15} /> {t('sendEnquiry')}
               </EnquiryButton>
               <a
                 href={BROCHURE_URL}
@@ -186,7 +188,7 @@ export default async function ProductDetailPage({ params }: Props) {
                 rel="noopener"
                 className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-2 px-5 py-3 text-[0.85rem] font-bold text-[#193174] bg-white border border-[#193174]/10 hover:border-[#43791f]/40 hover:text-[#43791f] rounded-lg transition-colors"
               >
-                <Download size={15} /> {t.brochure}
+                <Download size={15} /> {t('brochure')}
               </a>
             </div>
           </div>
@@ -196,7 +198,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
             {detail?.composition && (
               <section className="bg-white border border-[#193174]/8 rounded-2xl px-6 py-5">
-                <SectionLabel>{t.composition}</SectionLabel>
+                <SectionLabel>{t('composition')}</SectionLabel>
                 <p className="text-[0.92rem] leading-[1.75] text-[#193174]/70 m-0">
                   {detail.composition}
                 </p>
@@ -209,9 +211,9 @@ export default async function ProductDetailPage({ params }: Props) {
             {detail?.benefits && detail.benefits.length > 0 && (
               <section className="bg-white border border-[#193174]/8 rounded-2xl px-6 py-5">
                 <div className="flex items-center justify-between gap-4 mb-4">
-                  <SectionLabel>{t.keyBenefits}</SectionLabel>
+                  <SectionLabel>{t('keyBenefits')}</SectionLabel>
                   <span className="text-[0.68rem] font-bold text-[#43791f] bg-[#43791f]/8 px-2.5 py-1 rounded-full tabular-nums -mt-3">
-                    {fmt(t.reasons, { count: detail.benefits.length })}
+                    {t('reasons', { count: detail.benefits.length })}
                   </span>
                 </div>
                 {/* numbered tiles rather than a tick list — each claim reads as
@@ -221,7 +223,7 @@ export default async function ProductDetailPage({ params }: Props) {
             )}
 
             <section className="bg-white border border-[#193174]/8 rounded-2xl px-6 py-5">
-              <SectionLabel>{t.specifications}</SectionLabel>
+              <SectionLabel>{t('specifications')}</SectionLabel>
               <dl className="m-0 rounded-xl border border-[#193174]/8 overflow-hidden">
                 {specs.map((spec, i) => (
                   <div
@@ -244,26 +246,26 @@ export default async function ProductDetailPage({ params }: Props) {
                 <Droplet size={19} />
               </span>
               <div>
-                <h2 className="text-[1rem] font-bold text-[#193174] m-0 mb-1">{t.usageTitle}</h2>
+                <h2 className="text-[1rem] font-bold text-[#193174] m-0 mb-1">{t('usageTitle')}</h2>
                 <p className="text-[0.86rem] leading-[1.7] text-[#193174]/60 m-0">
-                  {t.usageBody}
+                  {t('usageBody')}
                 </p>
               </div>
             </section>
 
             <section className="rounded-2xl bg-[#193174] px-6 py-6 text-white">
               <h2 className="text-[1.2rem] font-bold m-0 mb-1.5 text-white">
-                {t.fitTitle}
+                {t('fitTitle')}
               </h2>
               <p className="text-[0.88rem] leading-[1.65] text-white/70 m-0 mb-4">
-                {t.fitBody}
+                {t('fitBody')}
               </p>
               <div className="flex flex-wrap items-center gap-2.5">
                 <Link
-                  href={localizePath('/#contact', lang)}
+                  href="/#contact"
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#43791f] hover:bg-[#365f1a] text-[0.85rem] font-bold text-white transition-colors"
                 >
-                  {t.expert} <ArrowRight className="w-3.5 h-3.5" />
+                  {t('expert')} <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </section>
@@ -275,13 +277,13 @@ export default async function ProductDetailPage({ params }: Props) {
           <div className="mt-14">
             <div className="flex items-end justify-between gap-4 flex-wrap mb-5">
               <h2 className="text-[1.3rem] font-bold text-[#193174] m-0">
-                {fmt(t.moreFrom, { category })}
+                {t('moreFrom', { category })}
               </h2>
               <a
-                href={localizePath(`/products#${product.cat}`, lang)}
+                href={getPathname({ href: `/products#${product.cat}`, locale })}
                 className="inline-flex items-center gap-1.5 text-[0.82rem] font-bold text-[#43791f] hover:text-[#365f1a] transition-colors"
               >
-                {t.viewAll} <ArrowRight className="w-3.5 h-3.5" />
+                {t('viewAll')} <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
 
@@ -289,7 +291,7 @@ export default async function ProductDetailPage({ params }: Props) {
               {related.map((item) => (
                 <a
                   key={item.name}
-                  href={localizePath(`/product/${productSlug(item.name)}`, lang)}
+                  href={getPathname({ href: `/product/${productSlug(item.name)}`, locale })}
                   className="flex gap-3.5 p-3 bg-white border border-[#193174]/8 rounded-2xl hover:border-[#43791f]/35 hover:shadow-[0_12px_28px_rgba(25,49,116,0.07)] transition-all duration-300 group"
                 >
                   <span className="flex-none w-[62px] h-[62px] rounded-xl bg-white border border-[#193174]/8 grid place-items-center overflow-hidden">
@@ -301,18 +303,18 @@ export default async function ProductDetailPage({ params }: Props) {
                         className="max-h-[78%] max-w-[78%] object-contain"
                       />
                     ) : (
-                      <span className="text-[#193174]/30 text-[0.6rem]">{t.noImage}</span>
+                      <span className="text-[#193174]/30 text-[0.6rem]">{t('noImage')}</span>
                     )}
                   </span>
                   <span className="min-w-0 flex flex-col justify-center">
                     <span className="block text-[0.6rem] font-bold text-[#43791f] uppercase tracking-[0.14em]">
-                      {dict.categories[item.cat]}
+                      {tCategory(item.cat)}
                     </span>
                     <span className="block text-[0.92rem] font-bold text-[#193174] truncate group-hover:text-[#43791f] transition-colors">
                       {item.name}
                     </span>
                     <span className="block text-[0.75rem] text-[#193174]/45 truncate">
-                      {PRODUCT_DETAILS[item.name]?.composition || t.viewSpec}
+                      {PRODUCT_DETAILS[item.name]?.composition || t('viewSpec')}
                     </span>
                   </span>
                 </a>

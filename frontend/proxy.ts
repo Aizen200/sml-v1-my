@@ -1,12 +1,16 @@
-import { NextResponse, type NextRequest } from 'next/server'
+import { hasLocale } from 'next-intl'
+import createMiddleware from 'next-intl/middleware'
+import type { NextRequest } from 'next/server'
 
+import { LOCALE_COOKIE, routing, type Locale } from '@/i18n/routing'
 import { API_URL } from '@/lib/api'
-import { LOCALE_COOKIE, hasLocale, localeFromPath, type Locale } from '@/lib/i18n/config'
-import { countryFrom, detectLocale, regionFrom } from '@/lib/i18n/detect'
+import { countryFrom, localeForPlace, regionFrom } from '@/lib/i18n/detect'
 import { DEFAULT_MARKETS, MARKET_COOKIE, marketForCountry } from '@/lib/i18n/markets'
 
 /**
- * Runs before every page. It does two jobs, the way apple.com does by region:
+ * Runs before every page: next-intl's middleware, told where the visitor is.
+ * next-intl handles the language in the URL but knows nothing about location,
+ * so this adds two things, the way apple.com does by region:
  *
  *  1. A URL without a language (`/`, `/products`) is redirected to the right
  *     one — `/mr` from Maharashtra, `/pt` from Brazil.
@@ -41,7 +45,8 @@ const FORWARDED = [
 ]
 
 interface Visitor {
-  locale: Locale
+  /** null leaves the choice to next-intl, which reads the browser's languages */
+  locale: Locale | null
   market: string
 }
 
@@ -72,7 +77,7 @@ async function detectVisitor(request: NextRequest): Promise<Visitor> {
     })
     if (res.ok) {
       const data = (await res.json()) as { locale?: string; market?: string }
-      if (hasLocale(data.locale) && data.market) return { locale: data.locale, market: data.market }
+      if (hasLocale(routing.locales, data.locale) && data.market) return { locale: data.locale, market: data.market }
     }
   } catch {
     // timed out or unreachable — fall through to the local rules
@@ -80,39 +85,43 @@ async function detectVisitor(request: NextRequest): Promise<Visitor> {
 
   // 2. the same rules, from the config bundled with the site
   const country = devCountry || countryFrom(request.headers)
+  const region = devCountry ? devRegion : regionFrom(request.headers)
   return {
-    locale: detectLocale({
-      cookie: preferred,
-      country,
-      region: devCountry ? devRegion : regionFrom(request.headers),
-      acceptLanguage: request.headers.get('accept-language'),
-    }),
+    locale: hasLocale(routing.locales, preferred) ? preferred : localeForPlace(country, region),
     market: marketForCountry(country, DEFAULT_MARKETS).code,
   }
 }
 
+/** next-intl's middleware, sending URLs without a language to `locale`. */
+const intlMiddleware = (locale: Locale | null) =>
+  createMiddleware({
+    ...routing,
+    defaultLocale: locale ?? routing.defaultLocale,
+    localeDetection: locale === null,
+    // only the language menu may set the cookie — next-intl would otherwise also
+    // store the language of any page visited, and that would outrank detection
+    localeCookie: false,
+    // the pages already carry hreflang links, with full language tags
+    alternateLinks: false,
+  })
+
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl
-  const pathLocale = localeFromPath(pathname)
+  const hasLanguage = hasLocale(routing.locales, request.nextUrl.pathname.split('/')[1])
   const hasMarket = request.cookies.has(MARKET_COOKIE)
 
-  // the common case: language in the URL, region already known — nothing to do
-  if (pathLocale && hasMarket) return
+  // the common case: language in the URL, region already known — nothing to detect
+  if (hasLanguage && hasMarket) return intlMiddleware(null)(request)
 
   const visitor = await detectVisitor(request)
-
-  let response: NextResponse
-  if (pathLocale) {
-    response = NextResponse.next()
-  } else {
-    const url = request.nextUrl.clone()
-    url.pathname = `/${visitor.locale}${pathname === '/' ? '' : pathname}`
-    url.searchParams.delete('country')
-    url.searchParams.delete('region')
-    // temporary: the answer depends on who is asking, so it must never be cached as permanent
-    response = NextResponse.redirect(url, 307)
-    response.headers.set('Vary', 'Accept-Language, Cookie')
+  if (!hasLanguage) {
+    // the development stand-ins shouldn't follow the visitor into the redirect
+    request.nextUrl.searchParams.delete('country')
+    request.nextUrl.searchParams.delete('region')
   }
+
+  const response = intlMiddleware(visitor.locale)(request)
+  // the redirect depends on who is asking, so a shared cache must not reuse it
+  if (!hasLanguage) response.headers.set('Vary', 'Accept-Language, Cookie')
 
   if (!hasMarket) {
     response.cookies.set(MARKET_COOKIE, visitor.market, {

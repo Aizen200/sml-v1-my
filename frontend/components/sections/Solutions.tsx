@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale, useTranslations } from 'next-intl'
 import { useState, useSyncExternalStore } from 'react'
 import {
   PRODUCT_FAMILIES,
@@ -10,8 +11,7 @@ import {
 } from '@/data/products'
 import { ArrowRight, ChevronDown, Mail } from '@/components/ui/icons'
 import { useEnquiry } from '@/components/enquiry/EnquiryProvider'
-import { useI18n } from '@/components/i18n/I18nProvider'
-import { fmt, localizePath } from '@/lib/i18n/config'
+import { getPathname } from '@/i18n/navigation'
 
 const PAGE_SIZE = 6
 
@@ -29,8 +29,11 @@ const getServerHash = () => ''
 
 export default function Solutions() {
   const { open: openEnquiry } = useEnquiry()
-  const { lang, t: dict } = useI18n()
-  const t = dict.solutions
+  const locale = useLocale()
+  const t = useTranslations('solutions')
+  const tFamily = useTranslations('families')
+  const tRange = useTranslations('subRanges')
+  const tCategory = useTranslations('categories')
   const hash = useSyncExternalStore(subscribeToHash, getHash, getServerHash)
 
   /* A chip click outranks the hash, but only for as long as the hash stands —
@@ -73,13 +76,13 @@ export default function Solutions() {
         {/* Header */}
         <div className="max-w-[680px] mb-11 mx-auto text-center" data-reveal>
           <span className="inline-flex items-center gap-2 text-[0.72rem] font-bold tracking-[0.18em] uppercase mb-4 px-[0.9rem] py-[0.35rem] rounded-full border border-current/25 bg-current/8 before:content-[''] before:size-[7px] before:rounded-full before:bg-current">
-            {t.eyebrow}
+            {t('eyebrow')}
           </span>
           <h2 className="text-3xl md:text-4xl lg:text-[2.5rem] font-bold leading-[1.15] tracking-tight mb-2">
-            {t.title}
+            {t('title')}
           </h2>
           <p className="text-[clamp(1rem,1.6vw,1.15rem)] max-w-[780px] mx-auto opacity-75">
-            {t.sub}
+            {t('sub')}
           </p>
         </div>
 
@@ -102,7 +105,7 @@ export default function Solutions() {
                     : 'bg-[#f7f5ef] border-[#193174]/10 text-[#193174]/75 hover:border-[#43791f]/40 hover:text-[#43791f] hover:bg-[#efebdd]'
                 }`}
               >
-                <span className="whitespace-nowrap">{dict.families[item.id]}</span>
+                <span className="whitespace-nowrap">{tFamily(item.id)}</span>
                 {count > 0 && (
                   <span
                     className={`inline-flex items-center justify-center text-[0.68rem] px-1.5 py-0.5 rounded font-bold tabular-nums transition-all ${
@@ -126,10 +129,10 @@ export default function Solutions() {
             <div className="rounded-2xl border border-[#193174]/8 bg-[#f7f5ef] overflow-hidden shadow-[0_4px_20px_rgba(25,49,116,0.03)]">
               <div className="bg-[#43791f] px-5 py-4">
                 <span className="block text-[0.64rem] font-bold uppercase tracking-[0.2em] text-white/60">
-                  {t.subCategories}
+                  {t('subCategories')}
                 </span>
                 <span className="block text-white font-bold text-[1.05rem] leading-snug mt-0.5">
-                  {dict.families[family.id]}
+                  {tFamily(family.id)}
                 </span>
               </div>
 
@@ -149,14 +152,14 @@ export default function Solutions() {
                     >
                       <span>
                         <span className="block text-[0.92rem] font-bold leading-snug">
-                          {dict.subRanges[item.id]}
+                          {tRange(item.id)}
                         </span>
                         <span
                           className={`block text-xs mt-0.5 ${
                             isActive ? 'text-white/65' : 'text-[#193174]/45'
                           }`}
                         >
-                          {count > 0 ? fmt(t.productCount, { count }) : t.onRequest}
+                          {count > 0 ? t('productCount', { count }) : t('onRequest')}
                         </span>
                       </span>
                       <ArrowRight
@@ -170,10 +173,10 @@ export default function Solutions() {
               </div>
 
               <a
-                href={localizePath('/products', lang)}
+                href={getPathname({ href: '/products', locale })}
                 className="flex items-center justify-between gap-2 px-5 py-4 border-t border-[#193174]/8 text-sm font-bold text-[#193174] hover:text-[#43791f] transition-colors"
               >
-                {t.browseAll}
+                {t('browseAll')}
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -184,17 +187,17 @@ export default function Solutions() {
               /* a range the catalogue does not carry yet */
               <div className="rounded-2xl border border-dashed border-[#193174]/18 bg-[#f7f5ef] px-6 py-14 text-center">
                 <h4 className="text-lg font-bold text-[#193174] mb-2">
-                  {t.availableTitle}
+                  {t('availableTitle')}
                 </h4>
                 <p className="text-sm text-[#193174]/55 leading-relaxed max-w-[42ch] mx-auto mb-6">
-                  {t.availableBody}
+                  {t('availableBody')}
                 </p>
                 <button
                   type="button"
-                  onClick={() => openEnquiry({ range: dict.subRanges[sub.id] })}
+                  onClick={() => openEnquiry({ range: tRange(sub.id) })}
                   className="inline-flex items-center gap-2 text-sm font-bold text-white bg-[#43791f] hover:bg-[#365f1a] px-6 py-3 rounded-lg shadow-sm transition-colors cursor-pointer"
                 >
-                  {t.enquireRange}
+                  {t('enquireRange')}
                   <Mail className="w-4 h-4" />
                 </button>
               </div>
@@ -205,7 +208,7 @@ export default function Solutions() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3.5">
                   {displayProducts.map((product) => {
                     const slug = productSlug(product.name)
-                    const category = dict.categories[product.cat]
+                    const category = tCategory(product.cat)
 
                     return (
                       /* the whole card opens the spec sheet — the "View spec" link
@@ -240,16 +243,16 @@ export default function Solutions() {
                             {product.name}
                           </h3>
                           <p className="text-[0.83rem] text-[#193174]/50 leading-relaxed line-clamp-2">
-                            {product.note || t.defaultNote}
+                            {product.note || t('defaultNote')}
                           </p>
 
                           <div className="mt-auto pt-3.5 flex items-center gap-3">
                             <a
-                              href={localizePath(`/product/${slug}`, lang)}
-                              aria-label={fmt(t.viewSpecLabel, { name: product.name })}
+                              href={getPathname({ href: `/product/${slug}`, locale })}
+                              aria-label={t('viewSpecLabel', { name: product.name })}
                               className="inline-flex items-center gap-1 text-[0.8rem] font-bold text-[#193174]/75 group-hover:text-[#193174] transition-colors focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-2xl"
                             >
-                              {t.viewSpec}
+                              {t('viewSpec')}
                               <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
                             </a>
                             <span className="w-px h-3.5 bg-[#193174]/12" />
@@ -258,10 +261,10 @@ export default function Solutions() {
                               onClick={() =>
                                 openEnquiry({ product: product.name, category })
                               }
-                              aria-label={fmt(t.enquireLabel, { name: product.name })}
+                              aria-label={t('enquireLabel', { name: product.name })}
                               className="relative z-[1] inline-flex items-center text-[0.78rem] font-bold text-white bg-[#43791f] hover:bg-[#365f1a] px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
                             >
-                              {t.enquire}
+                              {t('enquire')}
                             </button>
                           </div>
                         </div>
@@ -276,10 +279,10 @@ export default function Solutions() {
                       onClick={() => setPaged({ sub: sub.id, count: visibleCount + PAGE_SIZE })}
                       className="inline-flex items-center gap-2 px-7 py-3.5 text-sm font-bold text-[#193174] bg-[#f7f5ef] border border-[#193174]/10 hover:border-[#43791f]/40 hover:text-[#43791f] rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-250 cursor-pointer"
                     >
-                      {t.showMore}
+                      {t('showMore')}
                       <ChevronDown className="w-4 h-4" />
                       <span className="bg-[#193174]/6 text-[#193174]/60 text-xs px-2 py-0.5 rounded font-bold tabular-nums">
-                        {fmt(t.left, { count: products.length - visibleCount })}
+                        {t('left', { count: products.length - visibleCount })}
                       </span>
                     </button>
                   </div>

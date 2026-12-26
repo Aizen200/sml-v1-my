@@ -5,13 +5,14 @@
  * divisions, the FAQ, footer columns — lives here as data so the section
  * components stay markup-only and copy changes never touch JSX.
  *
- * Visible copy for the live sections has moved to lib/i18n/dictionaries, one
+ * Visible copy for the live sections has moved to messages/, one JSON
  * file per language; what stays here is what does not change with language —
  * links, images, icons and figures. The hidden sections (Recognition, Gallery)
  * and the unused shelves still carry English copy inline.
  */
 
 import type { IconName } from '@/components/ui/icons'
+import type { FamilyId } from '@/data/products'
 
 export const BROCHURE_URL =
   'https://sml-ltd.com/wp-content/uploads/2026/07/SML-Brochure-2026.pdf'
@@ -30,7 +31,7 @@ export const CONTACT = {
 
 /* ------------------------------------------------------------------ header */
 
-/** `key` names the label in the dictionary's `header.nav` */
+/** `key` names the label in the messages' `header.nav` */
 export const NAV_LINKS = [
   { href: '#about', key: 'about' },
   { href: '#business', key: 'business' },
@@ -48,7 +49,7 @@ export const HERO = {
 
 /* ----------------------------------------------------------------- why sml */
 
-/** title and body come from the dictionary's `why.cards`, keyed by `family` */
+/** title and body come from the messages' `why.cards`, keyed by `family` */
 export interface WhyCard {
   icon: IconName
   tone: 'green' | 'navy'
@@ -60,7 +61,7 @@ export interface WhyCard {
    * down to the section and opens the range in one go. Must stay in step with
    * the family ids in data/products.
    */
-  family: string
+  family: FamilyId
 }
 
 export const WHY_CARDS: WhyCard[] = [
@@ -105,7 +106,7 @@ export interface PresenceStat {
   icon: IconName
 }
 
-/** captions are the dictionary's `presence.stats`, in this order */
+/** captions are the messages' `presence.stats`, in this order */
 export const PRESENCE_STATS: PresenceStat[] = [
   { count: 6, suffix: '+', icon: 'factory' },
   { count: 80, suffix: '+', icon: 'globe' },
@@ -201,7 +202,7 @@ export interface MantraPart {
 
 /**
  * The mantra is a two-word compound, so the card takes it apart a word at a
- * time. The words and their copy are the dictionary's `mantra.parts`, in this order.
+ * time. The words and their copy are the messages' `mantra.parts`, in this order.
  */
 export const MANTRA = {
   art: 'https://sml-ltd.com/wp-content/uploads/2024/10/MORE-FROM-LESS-1.png',
@@ -213,7 +214,7 @@ export const MANTRA = {
 
 /* --------------------------------------------------------------- divisions */
 
-/* The six divisions are pure copy, so they live whole in the dictionary's
+/* The six divisions are pure copy, so they live whole in the messages'
    `divisions.items`. */
 
 /* -------------------------------------------------------------- recognition */
@@ -313,11 +314,11 @@ export const GALLERY_SHOTS: GalleryShot[] = [
 /* --------------------------------------------------------------------- faq */
 
 /* The questions and answers are pure copy, so they live whole in the
-   dictionary's `faq.items`. */
+   messages' `faq.items`. */
 
 /* ------------------------------------------------------------------ footer */
 
-/** each label is the dictionary's `footer.columns[column][key]` */
+/** each label is the messages' `footer.columns[column][key]` */
 export interface FooterColumn {
   column: 'about' | 'solutions'
   links: { href: string; key: string; external?: boolean }[]

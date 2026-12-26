@@ -1,9 +1,10 @@
-import { ArrowRight, CheckCircle } from '@/components/ui/icons'
-import type { Locale } from '@/lib/i18n/config'
-import { getDictionary } from '@/lib/i18n/dictionaries'
+import { useMessages, useTranslations } from 'next-intl'
 
-export default async function About({ lang }: { lang: Locale }) {
-  const t = (await getDictionary(lang)).about
+import { ArrowRight, CheckCircle } from '@/components/ui/icons'
+
+export default function About() {
+  const t = useTranslations('about')
+  const { points } = useMessages().about
 
   return (
     <section id="about" className="py-14">
@@ -12,18 +13,18 @@ export default async function About({ lang }: { lang: Locale }) {
             length of the copy beside it instead of sitting centred and short */}
         <div className="grid grid-cols-1 lg:grid-cols-[0.96fr_1.04fr] gap-10 md:gap-[5vw] lg:gap-[4.5rem] items-center lg:items-stretch">
           <div className="flex flex-col items-start py-2 md:py-[1.5vw] lg:py-6" data-reveal>
-            <span className="eyebrow">{t.eyebrow}</span>
+            <span className="eyebrow">{t('eyebrow')}</span>
             <h2 className="text-[1.75rem] md:text-[2.8vw] lg:text-[2.35rem] leading-[1.14] tracking-tight mb-[0.9em]" data-reveal="blur">
-              {t.title}
+              {t('title')}
             </h2>
             {/* same ink as the points below it — the intro used to sit lighter
                 than the list and read as secondary to it */}
             <p className="text-[0.97rem] leading-[1.8] max-w-[32rem] text-[#193174]/78">
-              {t.intro}
+              {t('intro')}
             </p>
 
             <ul className="list-none p-0 m-0 mt-6 flex flex-col gap-[0.85rem] max-w-[32rem]">
-              {t.points.map((point) => (
+              {points.map((point) => (
                 <li key={point.lead} className="flex items-start gap-[0.65rem] text-[0.92rem] leading-[1.6] text-[#193174]/78">
                   <CheckCircle size={18} className="text-[#43791f] flex-shrink-0 mt-[0.2rem]" />
                   <span>
@@ -41,7 +42,7 @@ export default async function About({ lang }: { lang: Locale }) {
                 href="#brand"
                 className="group inline-flex items-center gap-4 pl-7 pr-2 py-2 rounded-full font-sans font-semibold text-[0.95rem] text-white whitespace-nowrap cursor-pointer bg-[linear-gradient(100deg,#5c9a37_0%,#43791f_58%,#356316_100%)] shadow-[0_10px_24px_rgba(67,121,31,0.28)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_16px_32px_rgba(67,121,31,0.34)]"
               >
-                {t.cta}
+                {t('cta')}
                 <span className="grid place-items-center size-[42px] rounded-full bg-white/22 transition-transform duration-300 ease-out group-hover:translate-x-[3px]">
                   <ArrowRight size={18} />
                 </span>
@@ -52,7 +53,7 @@ export default async function About({ lang }: { lang: Locale }) {
           <div className="w-full order-first lg:order-none lg:h-full">
             <img
               src="https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=1200&q=70"
-              alt={t.imageAlt}
+              alt={t('imageAlt')}
               className="w-full h-auto aspect-[4/3] lg:aspect-auto lg:h-full max-h-[25rem] md:max-h-[42vw] lg:max-h-none object-cover rounded-2xl block"
             />
           </div>

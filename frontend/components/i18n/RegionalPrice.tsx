@@ -1,10 +1,9 @@
 'use client'
 
+import { useFormatter, useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
 import { API_URL } from '@/lib/api'
-import { formatPrice } from '@/lib/i18n/format'
-import { useI18n } from './I18nProvider'
 import { useMarket } from './MarketProvider'
 
 interface PriceList {
@@ -22,7 +21,8 @@ interface PriceList {
  * unreachable), the block simply doesn't render.
  */
 export default function RegionalPrice({ product }: { product: string }) {
-  const { lang, t } = useI18n()
+  const t = useTranslations('price')
+  const format = useFormatter()
   const { market } = useMarket()
   const [list, setList] = useState<PriceList | null>(null)
 
@@ -48,7 +48,7 @@ export default function RegionalPrice({ product }: { product: string }) {
       <span className="flex items-center justify-between gap-2.5 mb-3">
         <span className="flex items-center gap-2.5 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[#43791f]">
           <span className="w-5 h-0.5 rounded-full bg-current" />
-          {t.price.title}
+          {t('title')}
         </span>
         <span className="text-[0.7rem] font-bold text-[#193174]/50">
           {market.flag} {list.currency}
@@ -61,15 +61,15 @@ export default function RegionalPrice({ product }: { product: string }) {
             className={`grid grid-cols-[1fr_auto] gap-x-4 px-4 py-3 ${i % 2 ? 'bg-[#f7f5ef]/70' : 'bg-white'}`}
           >
             <dt className="text-[0.82rem] font-semibold text-[#193174]/70">
-              {t.price.pack}: {price.packSize}
+              {t('pack')}: {price.packSize}
             </dt>
             <dd className="m-0 text-[0.95rem] font-bold text-[#193174] tabular-nums">
-              {formatPrice(price.amount, list.currency, lang)}
+              {format.number(price.amount, { style: 'currency', currency: list.currency })}
             </dd>
           </div>
         ))}
       </dl>
-      <p className="mt-3 mb-0 text-[0.72rem] leading-relaxed text-[#193174]/45">{t.price.note}</p>
+      <p className="mt-3 mb-0 text-[0.72rem] leading-relaxed text-[#193174]/45">{t('note')}</p>
     </section>
   )
 }

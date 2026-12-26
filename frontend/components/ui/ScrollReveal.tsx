@@ -1,5 +1,7 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
+
 import { useScrollReveal } from '@/hooks/useScrollReveal'
 
 /**
@@ -7,6 +9,7 @@ import { useScrollReveal } from '@/hooks/useScrollReveal'
  * boundary to live in without turning any section into a client component.
  */
 export default function ScrollReveal() {
-  useScrollReveal()
+  // the full path, language included: a new page or language brings new elements
+  useScrollReveal(usePathname())
   return null
 }

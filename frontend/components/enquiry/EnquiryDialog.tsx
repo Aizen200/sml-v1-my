@@ -1,16 +1,15 @@
 'use client'
 
+import { useMessages, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
 import { CONTACT } from '@/data/site'
 import { CheckCircle, ChevronDown, Close, Mail, WhatsApp } from '@/components/ui/icons'
-import { useI18n } from '@/components/i18n/I18nProvider'
 import { useMarket } from '@/components/i18n/MarketProvider'
-import { fmt } from '@/lib/i18n/config'
-import type { Dictionary } from '@/lib/i18n/dictionaries/en'
 import type { EnquirySubject } from './EnquiryProvider'
 
-type Copy = Dictionary['enquiry']
+/** the `enquiry` messages */
+type Translate = ReturnType<typeof useTranslations<'enquiry'>>
 
 interface Form {
   name: string
@@ -21,7 +20,7 @@ interface Form {
   message: string
 }
 
-/** `role` starts on the first of the dictionary's roles — see the dialog */
+/** `role` starts on the first of the translated roles — see the dialog */
 const EMPTY: Omit<Form, 'role'> = {
   name: '',
   email: '',
@@ -33,45 +32,45 @@ const EMPTY: Omit<Form, 'role'> = {
 type Errors = Partial<Record<keyof Form, string>>
 
 /** Name, email and a number are the reply path — the rest is context. */
-function validate(form: Form, copy: Copy): Errors {
+function validate(form: Form, t: Translate): Errors {
   const errors: Errors = {}
-  if (form.name.trim().length < 2) errors.name = copy.errors.name
+  if (form.name.trim().length < 2) errors.name = t('errors.name')
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
-    errors.email = copy.errors.email
+    errors.email = t('errors.email')
   }
   // numbers arrive with country codes, spaces and dashes — count the digits
   if (form.phone.replace(/\D/g, '').length < 7) {
-    errors.phone = copy.errors.phone
+    errors.phone = t('errors.phone')
   }
   return errors
 }
 
-function subjectLine(subject: EnquirySubject, mail: Copy['mail']): string {
-  if (subject.product) return fmt(mail.subjectProduct, { product: subject.product })
-  if (subject.range) return fmt(mail.subjectRange, { range: subject.range })
-  return mail.subjectGeneral
+function subjectLine(subject: EnquirySubject, t: Translate): string {
+  if (subject.product) return t('mail.subjectProduct', { product: subject.product })
+  if (subject.range) return t('mail.subjectRange', { range: subject.range })
+  return t('mail.subjectGeneral')
 }
 
 /** The details, written out as the email body the team receives. */
-function bodyLines(form: Form, subject: EnquirySubject, mail: Copy['mail']): string {
+function bodyLines(form: Form, subject: EnquirySubject, t: Translate): string {
   const asked = subject.product
-    ? fmt(mail.askProduct, {
+    ? t('mail.askProduct', {
         product: subject.product,
         category: subject.category ? ` (${subject.category})` : '',
       })
     : subject.range
-      ? fmt(mail.askRange, { range: subject.range })
-      : mail.askGeneral
+      ? t('mail.askRange', { range: subject.range })
+      : t('mail.askGeneral')
 
-  const lines = [mail.greeting, '', asked, '', mail.details, `${mail.name}: ${form.name.trim()}`]
-  lines.push(`${mail.email}: ${form.email.trim()}`)
-  lines.push(`${mail.phone}: ${form.phone.trim()}`)
-  if (form.country.trim()) lines.push(`${mail.country}: ${form.country.trim()}`)
-  lines.push(`${mail.role}: ${form.role}`)
-  if (subject.product) lines.push(`${mail.product}: ${subject.product}`)
-  if (subject.range) lines.push(`${mail.range}: ${subject.range}`)
-  if (form.message.trim()) lines.push('', mail.message, form.message.trim())
-  lines.push('', mail.thanks)
+  const lines = [t('mail.greeting'), '', asked, '', t('mail.details'), `${t('mail.name')}: ${form.name.trim()}`]
+  lines.push(`${t('mail.email')}: ${form.email.trim()}`)
+  lines.push(`${t('mail.phone')}: ${form.phone.trim()}`)
+  if (form.country.trim()) lines.push(`${t('mail.country')}: ${form.country.trim()}`)
+  lines.push(`${t('mail.role')}: ${form.role}`)
+  if (subject.product) lines.push(`${t('mail.product')}: ${subject.product}`)
+  if (subject.range) lines.push(`${t('mail.range')}: ${subject.range}`)
+  if (form.message.trim()) lines.push('', t('mail.message'), form.message.trim())
+  lines.push('', t('mail.thanks'))
 
   return lines.join('\n')
 }
@@ -116,10 +115,11 @@ export default function EnquiryDialog({
   subject: EnquirySubject
   onClose: () => void
 }) {
-  const copy = useI18n().t.enquiry
+  const t = useTranslations('enquiry')
+  const { roles } = useMessages().enquiry
   // the enquiry goes to, and offers the number of, the visitor's regional office
   const { contact } = useMarket()
-  const [form, setForm] = useState<Form>(() => ({ ...EMPTY, role: copy.roles[0] }))
+  const [form, setForm] = useState<Form>(() => ({ ...EMPTY, role: roles[0] }))
   const [errors, setErrors] = useState<Errors>({})
   const [sent, setSent] = useState(false)
 
@@ -131,8 +131,8 @@ export default function EnquiryDialog({
      on the confirmation, for the case where the handoff was blocked */
   const mailto =
     `mailto:${contact.email}` +
-    `?subject=${encodeURIComponent(subjectLine(subject, copy.mail))}` +
-    `&body=${encodeURIComponent(bodyLines(form, subject, copy.mail))}`
+    `?subject=${encodeURIComponent(subjectLine(subject, t))}` +
+    `&body=${encodeURIComponent(bodyLines(form, subject, t))}`
 
   useEffect(() => {
     /* the page behind must not scroll under the panel, Escape must close, Tab
@@ -187,7 +187,7 @@ export default function EnquiryDialog({
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    const found = validate(form, copy)
+    const found = validate(form, t)
     setErrors(found)
     if (Object.keys(found).length > 0) {
       const firstBad = (Object.keys(found) as (keyof Form)[])[0]
@@ -203,7 +203,7 @@ export default function EnquiryDialog({
     setSent(true)
   }
 
-  const heading = sent ? copy.headingSent : copy.headingForm
+  const heading = sent ? t('headingSent') : t('headingForm')
 
   return (
     <div
@@ -226,7 +226,7 @@ export default function EnquiryDialog({
         <button
           type="button"
           onClick={onClose}
-          aria-label={copy.close}
+          aria-label={t('close')}
           className="absolute right-3.5 top-3.5 grid h-8 w-8 place-items-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/28 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <Close size={15} />
@@ -236,7 +236,7 @@ export default function EnquiryDialog({
             came from — so the product is on the form before a word is typed */}
         <div className="flex-none bg-[#43791f] px-5 py-5 pr-14 sm:px-7">
           <span className="block text-[0.62rem] font-bold uppercase tracking-[0.2em] text-white/60">
-            {subject.product ? copy.kindProduct : subject.range ? copy.kindRange : copy.kindGeneral}
+            {subject.product ? t('kindProduct') : subject.range ? t('kindRange') : t('kindGeneral')}
           </span>
           <h2 className="m-0 mt-1 text-[1.3rem] font-bold leading-snug text-white sm:text-[1.45rem]">
             {heading}
@@ -267,11 +267,11 @@ export default function EnquiryDialog({
               <CheckCircle size={26} />
             </span>
             <h3 className="m-0 mt-4 text-[1.1rem] font-bold text-[#193174]">
-              {fmt(copy.thanks, { name: form.name.trim().split(' ')[0] })}
+              {t('thanks', { name: form.name.trim().split(' ')[0] })}
             </h3>
             <p className="mx-auto mt-2 mb-0 max-w-[42ch] text-[0.88rem] leading-[1.7] text-[#193174]/60">
-              {fmt(copy.sentBody, {
-                about: subject.product ? fmt(copy.sentAbout, { product: subject.product }) : '',
+              {t('sentBody', {
+                about: subject.product ? t('sentAbout', { product: subject.product }) : '',
               })}
             </p>
 
@@ -280,7 +280,7 @@ export default function EnquiryDialog({
                 href={mailto}
                 className="inline-flex items-center gap-2 rounded-lg bg-[#43791f] px-5 py-2.5 text-[0.85rem] font-bold text-white transition-colors hover:bg-[#365f1a]"
               >
-                <Mail size={15} /> {copy.openAgain}
+                <Mail size={15} /> {t('openAgain')}
               </a>
               <a
                 href={CONTACT.whatsapp}
@@ -288,7 +288,7 @@ export default function EnquiryDialog({
                 rel="noopener"
                 className="inline-flex items-center gap-2 rounded-lg border border-[#193174]/12 bg-white px-5 py-2.5 text-[0.85rem] font-bold text-[#193174] transition-colors hover:border-[#43791f]/40 hover:text-[#43791f]"
               >
-                <WhatsApp size={15} /> {copy.whatsappInstead}
+                <WhatsApp size={15} /> {t('whatsappInstead')}
               </a>
             </div>
 
@@ -297,23 +297,23 @@ export default function EnquiryDialog({
               onClick={onClose}
               className="mt-5 cursor-pointer text-[0.8rem] font-bold text-[#193174]/50 transition-colors hover:text-[#193174]"
             >
-              {copy.closeShort}
+              {t('closeShort')}
             </button>
           </div>
         ) : (
           <form onSubmit={submit} noValidate className="flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
             <p className="m-0 mb-5 text-[0.86rem] leading-[1.65] text-[#193174]/60">
-              {copy.intro}
+              {t('intro')}
             </p>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label={copy.fields.name} error={errors.name} className="sm:col-span-2">
+              <Field label={t('fields.name')} error={errors.name} className="sm:col-span-2">
                 <input
                   ref={firstFieldRef}
                   name="name"
                   type="text"
                   autoComplete="name"
-                  placeholder={copy.fields.namePlaceholder}
+                  placeholder={t('fields.namePlaceholder')}
                   value={form.name}
                   onChange={(e) => set('name', e.target.value)}
                   aria-invalid={Boolean(errors.name)}
@@ -321,7 +321,7 @@ export default function EnquiryDialog({
                 />
               </Field>
 
-              <Field label={copy.fields.email} error={errors.email}>
+              <Field label={t('fields.email')} error={errors.email}>
                 <input
                   name="email"
                   type="email"
@@ -335,7 +335,7 @@ export default function EnquiryDialog({
                 />
               </Field>
 
-              <Field label={copy.fields.phone} error={errors.phone}>
+              <Field label={t('fields.phone')} error={errors.phone}>
                 <input
                   name="phone"
                   type="tel"
@@ -349,19 +349,19 @@ export default function EnquiryDialog({
                 />
               </Field>
 
-              <Field label={copy.fields.country} hint={copy.fields.optional}>
+              <Field label={t('fields.country')} hint={t('fields.optional')}>
                 <input
                   name="country"
                   type="text"
                   autoComplete="country-name"
-                  placeholder={copy.fields.countryPlaceholder}
+                  placeholder={t('fields.countryPlaceholder')}
                   value={form.country}
                   onChange={(e) => set('country', e.target.value)}
                   className={`${FIELD} ${borderFor()}`}
                 />
               </Field>
 
-              <Field label={copy.fields.role}>
+              <Field label={t('fields.role')}>
                 {/* the native arrow is dropped so the control matches the text
                     inputs beside it, and drawn back with the site's own chevron */}
                 <span className="relative block">
@@ -371,7 +371,7 @@ export default function EnquiryDialog({
                     onChange={(e) => set('role', e.target.value)}
                     className={`${FIELD} ${borderFor()} cursor-pointer appearance-none pr-10`}
                   >
-                    {copy.roles.map((role) => (
+                    {roles.map((role) => (
                       <option key={role} value={role}>
                         {role}
                       </option>
@@ -384,11 +384,11 @@ export default function EnquiryDialog({
                 </span>
               </Field>
 
-              <Field label={copy.fields.message} hint={copy.fields.optional} className="sm:col-span-2">
+              <Field label={t('fields.message')} hint={t('fields.optional')} className="sm:col-span-2">
                 <textarea
                   name="message"
                   rows={3}
-                  placeholder={copy.fields.messagePlaceholder}
+                  placeholder={t('fields.messagePlaceholder')}
                   value={form.message}
                   onChange={(e) => set('message', e.target.value)}
                   className={`${FIELD} ${borderFor()} resize-y leading-relaxed`}
@@ -400,13 +400,13 @@ export default function EnquiryDialog({
               type="submit"
               className="mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#43791f] px-6 py-3.5 text-[0.9rem] font-bold text-white shadow-sm transition-all duration-250 hover:-translate-y-0.5 hover:bg-[#365f1a] hover:shadow-md"
             >
-              <Mail size={15} /> {copy.submit}
+              <Mail size={15} /> {t('submit')}
             </button>
 
             {/* the form is the primary path, but a distributor on a phone would
                 rather just call — so both direct routes stay one tap away */}
             <p className="m-0 mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[0.76rem] text-[#193174]/45">
-              <span>{copy.orReach}</span>
+              <span>{t('orReach')}</span>
               <a href={contact.phoneHref} className="font-bold text-[#193174]/70 hover:text-[#43791f]">
                 {contact.phone}
               </a>

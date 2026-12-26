@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { hasLocale, NextIntlClientProvider } from 'next-intl'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Montserrat, Noto_Sans_Devanagari, Noto_Sans_Gujarati } from 'next/font/google'
 
 import Header from '@/components/layout/Header'
@@ -7,11 +9,11 @@ import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/layout/WhatsAppButton'
 import EnquiryProvider from '@/components/enquiry/EnquiryProvider'
 import ScrollReveal from '@/components/ui/ScrollReveal'
-import I18nProvider from '@/components/i18n/I18nProvider'
 import MarketProvider from '@/components/i18n/MarketProvider'
-import { hasLocale, LOCALE_META, LOCALES } from '@/lib/i18n/config'
-import { getDictionary, getMarkets } from '@/lib/i18n/dictionaries'
+import { routing } from '@/i18n/routing'
+import { LOCALE_META } from '@/lib/i18n/config'
 import { alternates } from '@/lib/i18n/metadata'
+import { getMarkets } from '@/lib/i18n/remote'
 
 import '../globals.css'
 
@@ -46,51 +48,53 @@ const gujarati = Noto_Sans_Gujarati({
 
 type Props = {
   children: React.ReactNode
-  params: Promise<{ lang: string }>
+  params: Promise<{ locale: string }>
 }
 
 // one static build per language; any other first segment is a 404
 export const dynamicParams = false
 
 export function generateStaticParams() {
-  return LOCALES.map((lang) => ({ lang }))
+  return routing.locales.map((locale) => ({ locale }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { lang } = await params
-  if (!hasLocale(lang)) return {}
-  const t = (await getDictionary(lang))
+  const { locale } = await params
+  if (!hasLocale(routing.locales, locale)) return {}
+  const t = await getTranslations({ locale, namespace: 'meta' })
   return {
-    title: t.meta.title,
-    description: t.meta.description,
+    title: t('title'),
+    description: t('description'),
     icons: { icon: '/sml-logo.svg' },
-    alternates: alternates(lang, ''),
+    alternates: alternates(locale, '/'),
   }
 }
 
 export default async function RootLayout({ children, params }: Props) {
-  const { lang } = await params
-  if (!hasLocale(lang)) notFound()
+  const { locale } = await params
+  if (!hasLocale(routing.locales, locale)) notFound()
+  // lets next-intl render this statically instead of reading request headers
+  setRequestLocale(locale)
 
-  // both come from the backend (with bundled fallbacks) — fetched side by side
-  const [dictionary, markets] = await Promise.all([getDictionary(lang), getMarkets()])
+  // from the backend, with a bundled fallback; the messages load in i18n/request.ts
+  const markets = await getMarkets()
 
   return (
-    <html lang={LOCALE_META[lang].tag} className={`${montserrat.variable} ${devanagari.variable} ${gujarati.variable}`}>
+    <html lang={LOCALE_META[locale].tag} className={`${montserrat.variable} ${devanagari.variable} ${gujarati.variable}`}>
       <body>
-        {/* client components read the active language's copy from here */}
-        <I18nProvider lang={lang} dictionary={dictionary}>
+        {/* gives client components the active language's messages */}
+        <NextIntlClientProvider>
           {/* the visitor's region (currency, contact details) — from the backend */}
           <MarketProvider markets={markets}>
             {/* every enquiry button on the site opens the one dialog this provides */}
             <EnquiryProvider>
               <Header />
               <main>{children}</main>
-              <Footer lang={lang} />
-              <div className="hidden md:block"><WhatsAppButton lang={lang} /></div>
+              <Footer />
+              <div className="hidden md:block"><WhatsAppButton /></div>
             </EnquiryProvider>
           </MarketProvider>
-        </I18nProvider>
+        </NextIntlClientProvider>
         <ScrollReveal />
       </body>
     </html>

@@ -308,6 +308,12 @@ npm run lint
 npm run typecheck
 ```
 
+**Languages** use [next-intl](https://next-intl.dev). The text is in
+`frontend/messages/<language>.json`, the language list in
+`frontend/i18n/routing.ts`, and components read it with `useTranslations()`.
+Which state or country gets which language is in `frontend/lib/i18n/config.ts`,
+since next-intl doesn't detect location.
+
 The file paths below are inside `frontend/`.
 
 ### Files

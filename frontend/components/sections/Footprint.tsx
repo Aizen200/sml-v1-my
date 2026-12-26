@@ -1,18 +1,19 @@
 'use client'
 
+import { useMessages, useTranslations } from 'next-intl'
 import { useRef } from 'react'
 
 import { useWorldMap } from '@/hooks/useWorldMap'
 import { useMapPointer } from '@/hooks/useMapPointer'
-import { useI18n } from '@/components/i18n/I18nProvider'
 
 /** The map, or the flat fallback image until (or unless) the SVG arrives. */
 function MapHolder() {
   const stage = useRef<HTMLDivElement>(null)
   const holder = useRef<HTMLDivElement>(null)
   const markup = useWorldMap(holder)
-  const { t } = useI18n()
-  useMapPointer(stage, Boolean(markup), t.footprint.tooltip)
+  const t = useTranslations('footprint')
+  const { tooltip } = useMessages().footprint
+  useMapPointer(stage, Boolean(markup), tooltip)
 
   return (
     <div className="relative max-w-[1080px] mx-auto group/stage" ref={stage}>
@@ -27,7 +28,7 @@ function MapHolder() {
           <noscript>
             <img
               src="https://sml-ltd.com/wp-content/uploads/2024/02/map-mobile.svg"
-              alt={t.footprint.mapAlt}
+              alt={t('mapAlt')}
               className="w-full"
             />
           </noscript>
@@ -58,7 +59,7 @@ function MapHolder() {
 }
 
 export default function Footprint() {
-  const t = useI18n().t.footprint
+  const t = useTranslations('footprint')
   return (
     /* Divisions follows on the same white, so the bottom padding is trimmed —
        the two sections share one gap instead of stacking two */
@@ -66,13 +67,13 @@ export default function Footprint() {
       <div className="wrap">
         <div className="max-w-[680px] mb-11 mx-auto text-center" data-reveal>
           <span className="inline-flex items-center gap-2 text-[0.72rem] font-bold tracking-[0.18em] uppercase text-[#43791f] mb-4 px-[0.9rem] py-[0.35rem] rounded-full border border-current/25 bg-current/8 before:content-[''] before:size-[7px] before:rounded-full before:bg-current">
-            {t.eyebrow}
+            {t('eyebrow')}
           </span>
           <h2 className="text-3xl md:text-4xl lg:text-[2.5rem] font-bold text-[#193174] leading-[1.15] tracking-tight mb-2" data-reveal="blur">
-            {t.title}
+            {t('title')}
           </h2>
           <p className="text-[clamp(1rem,1.6vw,1.15rem)] max-w-[780px] mx-auto text-[#193174]/55">
-            {t.sub}
+            {t('sub')}
           </p>
         </div>
 
@@ -84,15 +85,15 @@ export default function Footprint() {
           {/* the two site swatches mirror the beacons drawn on the map */}
           <span className="inline-flex items-center gap-2 text-[0.85rem] font-[550] text-[#193174]">
             <i className="relative size-[13px] flex-none inline-block rounded-full bg-white ring-1 ring-[#193174]/20 before:content-[''] before:absolute before:inset-[3.5px] before:rounded-full before:bg-[#193174]" aria-hidden="true" />
-            {t.legend.plant}
+            {t('legend.plant')}
           </span>
           <span className="inline-flex items-center gap-2 text-[0.85rem] font-[550] text-[#193174]">
             <i className="w-[11.5px] h-[11.5px] flex-none inline-block bg-[#43791f] rounded-[2px]" aria-hidden="true" />
-            {t.legend.reach}
+            {t('legend.reach')}
           </span>
           <span className="inline-flex items-center gap-2 text-[0.85rem] font-[550] text-[#193174]">
             <i className="relative size-[12px] flex-none inline-block rotate-45 rounded-[2px] bg-white ring-1 ring-[#193174]/20 before:content-[''] before:absolute before:inset-[3px] before:rounded-[1px] before:bg-[#193174]" aria-hidden="true" />
-            {t.legend.hq}
+            {t('legend.hq')}
           </span>
         </div>
 

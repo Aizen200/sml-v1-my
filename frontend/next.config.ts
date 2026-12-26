@@ -1,7 +1,11 @@
 import path from 'node:path'
 import type { NextConfig } from 'next'
+import createNextIntlPlugin from 'next-intl/plugin'
 
-import { LOCALES } from './lib/i18n/config'
+import { routing } from './i18n/routing'
+
+// connects next-intl to its per-request config in i18n/request.ts
+const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -18,7 +22,7 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: `/:lang(${LOCALES.join('|')})/products/:slug`,
+        source: `/:lang(${routing.locales.join('|')})/products/:slug`,
         destination: '/:lang/product/:slug',
         permanent: true,
       },
@@ -26,4 +30,4 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default nextConfig
+export default withNextIntl(nextConfig)

@@ -1,10 +1,9 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { ChevronDown } from '@/components/ui/icons'
-import { useI18n } from '@/components/i18n/I18nProvider'
-import { fmt } from '@/lib/i18n/config'
 
 /** claims shown before the list is collapsed behind the toggle */
 const VISIBLE = 4
@@ -47,7 +46,7 @@ function BenefitTile({ benefit, index }: { benefit: string; index: number }) {
  */
 export default function ProductBenefits({ benefits }: { benefits: string[] }) {
   const [expanded, setExpanded] = useState(false)
-  const t = useI18n().t.product
+  const t = useTranslations('product')
 
   const hasMore = benefits.length > VISIBLE
   const head = hasMore ? benefits.slice(0, VISIBLE) : benefits
@@ -69,7 +68,7 @@ export default function ProductBenefits({ benefits }: { benefits: string[] }) {
             }`}
             id="benefits-more"
             role="region"
-            aria-label={t.benefitsMore}
+            aria-label={t('benefitsMore')}
           >
             <div className="overflow-hidden">
               <ul className="list-none p-0 m-0 pt-3 flex flex-col gap-3">
@@ -95,7 +94,7 @@ export default function ProductBenefits({ benefits }: { benefits: string[] }) {
               <ChevronDown />
             </span>
             <span className="text-[0.86rem] font-bold text-[#43791f]">
-              {expanded ? t.viewLess : fmt(t.viewMore, { count: tail.length })}
+              {expanded ? t('viewLess') : t('viewMore', { count: tail.length })}
             </span>
           </button>
         </>

@@ -1,12 +1,12 @@
 'use client'
 
+import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { useCallback, useId, useRef, useState } from 'react'
 
 import { useDismiss } from '@/hooks/useDismiss'
-import { countryName, currencySymbol } from '@/lib/i18n/format'
+import { currencySymbol } from '@/lib/i18n/format'
 import type { Market } from '@/lib/i18n/markets'
 import { ArrowRight, Check, ChevronDown } from '@/components/ui/icons'
-import { useI18n } from './I18nProvider'
 import { useMarket } from './MarketProvider'
 
 /**
@@ -16,7 +16,9 @@ import { useMarket } from './MarketProvider'
  * details the site offers. Picking one takes effect at once, without a reload.
  */
 export default function RegionSwitcher() {
-  const { lang, t } = useI18n()
+  const locale = useLocale()
+  const t = useTranslations('region')
+  const format = useFormatter()
   const { markets, market, setMarket } = useMarket()
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -24,7 +26,7 @@ export default function RegionSwitcher() {
   const close = useCallback(() => setOpen(false), [])
   useDismiss(root, open, close)
 
-  const nameOf = (m: Market) => (m.code === 'INTL' ? t.region.international : countryName(m.code, lang))
+  const nameOf = (m: Market) => (m.code === 'INTL' ? t('international') : (format.displayName(m.code, { type: 'region' }) ?? m.code))
 
   return (
     <div ref={root} className="relative">
@@ -34,7 +36,7 @@ export default function RegionSwitcher() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={`${t.region.label}: ${nameOf(market)}`}
+        aria-label={`${t('label')}: ${nameOf(market)}`}
         className="flex items-center gap-1.5 text-white hover:text-white/80 transition-colors font-semibold cursor-pointer"
       >
         <span aria-hidden="true" className="text-[12px] leading-none">{market.flag}</span>
@@ -48,11 +50,11 @@ export default function RegionSwitcher() {
         >
           <div className="px-3 pt-1.5 pb-2">
             <span className="block text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#193174]/45">
-              {t.region.choose}
+              {t('choose')}
             </span>
-            <span className="block text-[0.7rem] leading-snug text-[#193174]/45 mt-0.5">{t.region.hint}</span>
+            <span className="block text-[0.7rem] leading-snug text-[#193174]/45 mt-0.5">{t('hint')}</span>
           </div>
-          <ul id={menuId} role="listbox" aria-label={t.region.choose} className="list-none m-0 p-0">
+          <ul id={menuId} role="listbox" aria-label={t('choose')} className="list-none m-0 p-0">
             {markets.map((m) => {
               const active = m.code === market.code
               return (
@@ -71,7 +73,7 @@ export default function RegionSwitcher() {
                     <span className="flex-1 flex flex-col leading-tight">
                       <span className={`text-[0.86rem] ${active ? 'font-bold' : 'font-semibold'}`}>{nameOf(m)}</span>
                       <span className="text-[0.68rem] font-medium text-[#193174]/45">
-                        {m.currency} · {currencySymbol(m.currency, lang)}
+                        {m.currency} · {currencySymbol(m.currency, locale)}
                       </span>
                     </span>
                     {active && <Check size={15} />}
@@ -85,7 +87,7 @@ export default function RegionSwitcher() {
                       rel="noopener"
                       className="flex items-center gap-1 ml-[2.6rem] mb-1 text-[0.7rem] font-semibold text-[#43791f] hover:underline"
                     >
-                      {t.region.localSite}
+                      {t('localSite')}
                       <ArrowRight size={11} className="-rotate-45" />
                     </a>
                   )}

@@ -1,9 +1,10 @@
-import { COUNTRY_LOCALE, DEFAULT_LOCALE, REGION_LOCALE, hasLocale, type Locale } from './config'
+import type { Locale } from '@/i18n/routing'
+import { COUNTRY_LOCALE, REGION_LOCALE } from './config'
 
 /**
  * The country the request came from, as the hosting edge reports it. Vercel,
  * Cloudflare and CloudFront each stamp their own header; whichever is present
- * wins. Locally none are, so detection falls through to the browser language.
+ * wins. Locally none are, so next-intl goes by the browser language.
  */
 const GEO_HEADERS = ['x-vercel-ip-country', 'cf-ipcountry', 'cloudfront-viewer-country']
 
@@ -34,55 +35,11 @@ export function regionFrom(headers: Headers): string | null {
 }
 
 /**
- * The supported locale the browser asks for first, by q-weight.
- * "pt-BR,pt;q=0.9,en;q=0.8" → pt. Region subtags are ignored, so en-IN and
- * en-GB both land on en.
+ * The language of the place a visitor is browsing from: their state's if it has
+ * one (Maharashtra → Marathi), otherwise their country's. Null when neither is
+ * listed — next-intl then goes by the browser's own languages.
  */
-export function localeFromAcceptLanguage(header: string | null): Locale | null {
-  if (!header) return null
-
-  const ranked = header
-    .split(',')
-    .map((part, index) => {
-      const [range, ...params] = part.trim().split(';')
-      const q = params.map((p) => p.trim()).find((p) => p.startsWith('q='))
-      const weight = q ? Number.parseFloat(q.slice(2)) : 1
-      return { lang: range.split('-')[0].toLowerCase(), weight: Number.isNaN(weight) ? 0 : weight, index }
-    })
-    .filter((entry) => entry.weight > 0)
-    // a stable sort on weight, so equal weights keep the browser's own order
-    .sort((a, b) => b.weight - a.weight || a.index - b.index)
-
-  for (const { lang } of ranked) {
-    if (hasLocale(lang)) return lang
-  }
-  return null
-}
-
-/**
- * Which language a visitor without a locale in the URL should get:
- *
- *   1. the one they picked before (cookie)
- *   2. the language of the state they are browsing from (Maharashtra → Marathi)
- *   3. the language of the country they are browsing from
- *   4. the first supported language their browser asks for
- *   5. English
- */
-export function detectLocale({
-  cookie,
-  country,
-  region,
-  acceptLanguage,
-}: {
-  cookie?: string | null
-  country?: string | null
-  region?: string | null
-  acceptLanguage?: string | null
-}): Locale {
-  if (hasLocale(cookie)) return cookie
-  if (country && region && REGION_LOCALE[`${country}-${region}`]) {
-    return REGION_LOCALE[`${country}-${region}`]
-  }
-  if (country && COUNTRY_LOCALE[country]) return COUNTRY_LOCALE[country]
-  return localeFromAcceptLanguage(acceptLanguage ?? null) ?? DEFAULT_LOCALE
+export function localeForPlace(country?: string | null, region?: string | null): Locale | null {
+  if (!country) return null
+  return REGION_LOCALE[`${country}-${region}`] ?? COUNTRY_LOCALE[country] ?? null
 }

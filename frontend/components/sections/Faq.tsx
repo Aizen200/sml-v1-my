@@ -1,14 +1,15 @@
 'use client'
 
+import { useMessages, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { ArrowRight, ChevronDown } from '@/components/ui/icons'
-import { useI18n } from '@/components/i18n/I18nProvider'
 
 export default function Faq() {
   // index of the open panel, or null — an accordion, one at a time
   const [open, setOpen] = useState<number | null>(null)
-  const t = useI18n().t.faq
+  const t = useTranslations('faq')
+  const { items } = useMessages().faq
 
   return (
     <section className="bg-white py-12 md:py-6 " id="faq">
@@ -16,30 +17,30 @@ export default function Faq() {
         <div className="grid grid-cols-1 md:grid-cols-[0.82fr_1.18fr] gap-8 md:gap-[5vw] lg:gap-18 items-start">
           <div data-reveal>
             <span className="inline-flex items-center gap-2 text-[0.72rem] font-bold tracking-[0.18em] uppercase text-[#43791f] mb-4 px-[0.9rem] py-[0.35rem] rounded-full border border-current/25 bg-current/8 before:content-[''] before:size-[7px] before:rounded-full before:bg-current">
-              {t.eyebrow}
+              {t('eyebrow')}
             </span>
             {/* the break is dropped below 900px, so keep a space either side of it */}
             <h2 className="text-[1.9rem] md:text-[3.2vw] lg:text-[2.7rem] leading-[1.18] m-0 text-[#193174] font-bold" data-reveal="blur">
-              {t.titleStart} <br className="max-md:hidden" /> {t.titleEnd}
+              {t('titleStart')} <br className="max-md:hidden" /> {t('titleEnd')}
             </h2>
 
             <div className="mt-9 md:mt-[5vw] lg:mt-14">
-              <h3 className="text-[1.02rem] font-[650] text-[#193174] m-0 mb-2">{t.stillTitle}</h3>
+              <h3 className="text-[1.02rem] font-[650] text-[#193174] m-0 mb-2">{t('stillTitle')}</h3>
               <p className="text-[0.9rem] leading-[1.7] text-[#193174]/55 m-0 mb-[1.3rem] max-w-[34ch] md:max-w-[52ch]">
-                {t.stillBody}
+                {t('stillBody')}
               </p>
               <a 
                 href="#contact" 
                 className="inline-flex items-center justify-center gap-[0.55rem] px-6 py-3.5 rounded-full font-sans font-semibold text-[0.9rem] cursor-pointer transition-all duration-300 ease-out bg-[#193174] text-white hover:bg-[#122559] hover:-translate-y-0.5 hover:shadow-lg group"
               >
-                {t.cta}
+                {t('cta')}
                 <ArrowRight className="transition-transform duration-300 ease-out group-hover:translate-x-[3px]" />
               </a>
             </div>
           </div>
 
           <div className="flex flex-col gap-2.5" data-reveal="right">
-            {t.items.map((faq, i) => {
+            {items.map((faq, i) => {
               const isOpen = open === i
               return (
                 <div

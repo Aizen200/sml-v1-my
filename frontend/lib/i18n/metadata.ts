@@ -1,18 +1,20 @@
 import type { Metadata } from 'next'
 
-import { LOCALE_META, LOCALES, type Locale } from './config'
+import { getPathname } from '@/i18n/navigation'
+import { routing, type Locale } from '@/i18n/routing'
+import { LOCALE_META } from './config'
 
 /**
  * hreflang links for one page in every language, so search engines index each
- * translation and send searchers to the one in their language. `path` is the
- * page without its locale — '' for the homepage, '/products' for the catalogue.
+ * translation and send searchers to the one in their language. `href` is the
+ * page without its locale — '/' for the homepage, '/products' for the catalogue.
  */
-export function alternates(lang: Locale, path: string): Metadata['alternates'] {
+export function alternates(locale: Locale, href: string): Metadata['alternates'] {
   return {
-    canonical: `/${lang}${path}`,
+    canonical: getPathname({ locale, href }),
     languages: Object.fromEntries([
-      ...LOCALES.map((code) => [LOCALE_META[code].tag, `/${code}${path}`]),
-      ['x-default', `/en${path}`],
+      ...routing.locales.map((code) => [LOCALE_META[code].tag, getPathname({ locale: code, href })]),
+      ['x-default', getPathname({ locale: routing.defaultLocale, href })],
     ]),
   }
 }

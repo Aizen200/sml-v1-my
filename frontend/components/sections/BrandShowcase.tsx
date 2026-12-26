@@ -1,8 +1,7 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
-
-import { useI18n } from '@/components/i18n/I18nProvider'
 
 /**
  * The Our Brand film card: the brand video runs as the box background
@@ -10,7 +9,7 @@ import { useI18n } from '@/components/i18n/I18nProvider'
  * and volume slider bottom-right.
  */
 export default function BrandShowcase() {
-  const film = useI18n().t.brand.film
+  const t = useTranslations('brand')
   const videoRef = useRef<HTMLVideoElement>(null)
   const [muted, setMuted] = useState(true)
   const [volume, setVolume] = useState(0.6)
@@ -48,7 +47,7 @@ export default function BrandShowcase() {
         muted
         loop
         playsInline
-        aria-label={film.label}
+        aria-label={t('film.label')}
       />
 
       {/* darkening wash so the controls stay legible over the film */}
@@ -61,7 +60,7 @@ export default function BrandShowcase() {
         <button
           type="button"
           onClick={toggleMute}
-          aria-label={muted ? film.unmute : film.mute}
+          aria-label={muted ? t('film.unmute') : t('film.mute')}
           className="grid place-items-center size-8 rounded-full text-white hover:bg-white/15 transition-colors"
         >
           {muted ? (
@@ -85,7 +84,7 @@ export default function BrandShowcase() {
           step={0.05}
           value={muted ? 0 : volume}
           onChange={(e) => changeVolume(Number(e.target.value))}
-          aria-label={film.volume}
+          aria-label={t('film.volume')}
           className="w-16 md:w-20 cursor-pointer accent-[#a9cf87]"
         />
       </div>

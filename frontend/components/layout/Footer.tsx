@@ -1,10 +1,11 @@
+import { useMessages, useTranslations } from 'next-intl'
+
 import { FOOTER_COLUMNS, SOCIALS } from '@/data/site'
 import { MarketAddress } from '@/components/i18n/MarketContact'
 import { Facebook, Instagram, LinkedIn, YouTube } from '@/components/ui/icons'
 import CurrentYear from '@/components/ui/CurrentYear'
 import LanguageSwitcher from '@/components/i18n/LanguageSwitcher'
-import { localizePath, type Locale } from '@/lib/i18n/config'
-import { getDictionary } from '@/lib/i18n/dictionaries'
+import { Link } from '@/i18n/navigation'
 
 const SOCIAL_ICONS = {
   facebook: Facebook,
@@ -13,9 +14,12 @@ const SOCIAL_ICONS = {
   instagram: Instagram,
 } as const
 
-export default async function Footer({ lang }: { lang: Locale }) {
-  const t = (await getDictionary(lang))
-  const [copyrightBefore, copyrightAfter = ''] = t.footer.copyright.split('{year}')
+const LINK = 'transition-colors duration-200 hover:text-white'
+
+export default function Footer() {
+  const t = useTranslations('footer')
+  const { columns, copyright } = useMessages().footer
+  const [copyrightBefore, copyrightAfter = ''] = copyright.split('{year}')
 
   /* The last 60px of the page sit under the fixed mobile tab bar, so pb clears
      the copyright row of it. That padding belongs here rather than on <main>,
@@ -31,7 +35,7 @@ export default async function Footer({ lang }: { lang: Locale }) {
           <div className="max-sm:col-span-2">
             <img src="/sml-logo.svg" alt="SML Limited" className="h-10 w-auto brightness-0 invert mb-[1.2rem]" />
             <p className="text-[0.89rem] leading-[1.7] max-w-[300px]">
-              {t.footer.about}
+              {t('about')}
             </p>
             <div className="flex gap-[0.6rem] mt-[1.3rem]">
               {SOCIALS.map(({ label, href, icon }) => {
@@ -53,22 +57,22 @@ export default async function Footer({ lang }: { lang: Locale }) {
           </div>
 
           {FOOTER_COLUMNS.map(({ column, links }) => {
-            const labels: Record<string, string> = t.footer.columns[column]
+            const labels: Record<string, string> = columns[column]
             return (
             <div key={column}>
               <h4 className="text-white text-[0.76rem] font-bold tracking-[0.16em] uppercase m-0 mb-4">{labels.heading}</h4>
               <ul className="list-none p-0 m-0 grid gap-[0.55rem]">
                 {links.map((link) => (
                   <li key={link.key}>
-                    <a
-                      href={link.external ? link.href : localizePath(link.href, lang)}
-                      className="transition-colors duration-200 hover:text-white"
-                      {...(link.external
-                        ? { target: '_blank', rel: 'noopener' }
-                        : {})}
-                    >
-                      {labels[link.key]}
-                    </a>
+                    {link.external ? (
+                      <a href={link.href} target="_blank" rel="noopener" className={LINK}>
+                        {labels[link.key]}
+                      </a>
+                    ) : (
+                      <Link href={link.href} className={LINK}>
+                        {labels[link.key]}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -77,7 +81,7 @@ export default async function Footer({ lang }: { lang: Locale }) {
           })}
 
           <div className="max-sm:col-span-2">
-            <h4 className="text-white text-[0.76rem] font-bold tracking-[0.16em] uppercase m-0 mb-4">{t.footer.contact}</h4>
+            <h4 className="text-white text-[0.76rem] font-bold tracking-[0.16em] uppercase m-0 mb-4">{t('contact')}</h4>
             {/* the visitor's region decides which office is shown */}
             <MarketAddress linkClassName="inline-block transition-colors duration-200 hover:text-white" />
           </div>
@@ -91,7 +95,7 @@ export default async function Footer({ lang }: { lang: Locale }) {
             {copyrightAfter}
           </span>
           <span className="flex items-center gap-4 flex-wrap max-[560px]:justify-center">
-            {t.footer.serving}
+            {t('serving')}
             <LanguageSwitcher variant="footer" />
           </span>
         </div>

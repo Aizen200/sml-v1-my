@@ -9,10 +9,10 @@
  * backend/prisma/data/markets.json, edited with `PUT /api/markets/:code`).
  *
  * Shared by the proxy, server pages and client components — keep it free of
- * imports that pull in dictionaries or server-only code.
+ * imports that pull in messages or server-only code.
  */
 
-import type { Locale } from './config'
+import type { Locale } from '@/i18n/routing'
 
 export interface Market {
   /** ISO country code, or INTL for everywhere without a market of its own */

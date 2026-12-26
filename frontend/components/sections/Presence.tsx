@@ -1,11 +1,11 @@
 'use client'
 
+import { useMessages, useTranslations } from 'next-intl'
 import { useMemo, useRef } from 'react'
 
 import { PRESENCE_STATS } from '@/data/site'
 import { formatCount, useCountUp } from '@/hooks/useCountUp'
 import { ICONS } from '@/components/ui/icons'
-import { useI18n } from '@/components/i18n/I18nProvider'
 
 /** One leaf silhouette, centred on its own origin so each instance can just
  *  translate / rotate / scale without compensating maths. */
@@ -43,7 +43,8 @@ function LeafMotif({ className }: { className?: string }) {
  * white-tinted hairline behind them.
  */
 export default function Presence() {
-  const { t } = useI18n()
+  const t = useTranslations('presence')
+  const { stats } = useMessages().presence
   const grid = useRef<HTMLDivElement>(null)
 
   const targets = useMemo(() => PRESENCE_STATS.map((s) => s.count), [])
@@ -52,7 +53,7 @@ export default function Presence() {
   return (
     /* About already pads its own foot, so this section only pads below —
        otherwise the two paddings stack into a gap twice the size */
-    <section id="presence" aria-label={t.presence.label} className="pt-0 ">
+    <section id="presence" aria-label={t('label')} className="pt-0 ">
       <div className="wrap" data-reveal>
         {/* dark ground + leaf motif; the grid itself is unchanged and simply
             sits on top of it */}
@@ -84,7 +85,7 @@ export default function Presence() {
                     </b>
                   </div>
                   <span className="block text-[0.8rem] min-[521px]:text-[0.92rem] leading-[1.45] min-[521px]:leading-[1.5] text-[#f4f0e5]/65 mt-2 min-[521px]:mt-4 max-w-none min-[521px]:max-w-[16rem]">
-                    {t.presence.stats[i]}
+                    {stats[i]}
                   </span>
                 </div>
               )

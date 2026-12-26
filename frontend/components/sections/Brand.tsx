@@ -1,12 +1,12 @@
+import { useMessages, useTranslations } from 'next-intl'
+
 import { vars } from '@/lib/css'
 import BrandShowcase from '@/components/sections/BrandShowcase'
-import type { Locale } from '@/lib/i18n/config'
-import { getDictionary } from '@/lib/i18n/dictionaries'
 
-export default async function Brand({ lang }: { lang: Locale }) {
-  const t = (await getDictionary(lang)).brand
+export default function Brand() {
+  const t = useTranslations('brand')
   /** the three things the Reap name stands for, from the brand copy */
-  const pillars = t.pillars
+  const { pillars } = useMessages().brand
 
   return (
     <section 
@@ -31,23 +31,23 @@ export default async function Brand({ lang }: { lang: Locale }) {
           <div className="flex flex-col items-start" data-reveal="stagger">
             <div className="flex flex-col sm:flex-row gap-6 items-start mb-6">
               <span className="inline-block flex-none">
-                <img src="/reap.png" alt={t.markAlt} className="w-[118px]" />
+                <img src="/reap.png" alt={t('markAlt')} className="w-[118px]" />
               </span>
               <div>
                 <span className="inline-flex items-center gap-2 text-[0.76rem] font-bold tracking-[0.22em] uppercase text-[#a9cf87] mb-2.5 px-[0.9rem] py-[0.35rem] rounded-full border border-current/25 bg-current/8 before:content-[''] before:size-[7px] before:rounded-full before:bg-current">
-                  {t.eyebrow}
+                  {t('eyebrow')}
                 </span>
                 <h2 className="text-white text-[1.9rem] md:text-[3.2vw] lg:text-[2.5rem] leading-[1.18] tracking-tight m-0">
-                  {t.title}
+                  {t('title')}
                 </h2>
                 <h4 className='text-white '>
-                  {t.taglineStart}
-                  <em className="not-italic text-[#a9cf87]">{t.taglineEm}</em>
+                  {t('taglineStart')}
+                  <em className="not-italic text-[#a9cf87]">{t('taglineEm')}</em>
                   </h4>
               </div>
             </div>
             <p className="text-[0.98rem] leading-[1.75] max-w-[46ch] mb-8 text-white/72">
-              {t.bodyStart}<strong className="text-white font-[650]">{t.bodyName}</strong>{t.bodyEnd}
+              {t('bodyStart')}<strong className="text-white font-[650]">{t('bodyName')}</strong>{t('bodyEnd')}
             </p>
           </div>
 

@@ -1,17 +1,18 @@
-import { vars } from '@/lib/css'
-import type { Locale } from '@/lib/i18n/config'
-import { getDictionary } from '@/lib/i18n/dictionaries'
+import { useMessages, useTranslations } from 'next-intl'
 
-export default async function Divisions({ lang }: { lang: Locale }) {
-  const t = (await getDictionary(lang)).divisions
+import { vars } from '@/lib/css'
+
+export default function Divisions() {
+  const t = useTranslations('divisions')
+  const { items } = useMessages().divisions
 
   return (
     <section id="business" className="pt-10 md:pt-12 pb-14 md:pb-20 lg:pb-24">
       <div className="wrap">
         <div className="max-w-[780px] mx-auto mb-9 md:mb-[4vw] lg:mb-13 text-center" data-reveal>
-          <span className="inline-flex items-center gap-2 text-[0.72rem] font-bold tracking-[0.18em] uppercase text-[#43791f] mb-[0.9rem] px-[0.9rem] py-[0.35rem] rounded-full border border-current/25 bg-current/8 before:content-[''] before:size-[7px] before:rounded-full before:bg-current">{t.eyebrow}</span>
+          <span className="inline-flex items-center gap-2 text-[0.72rem] font-bold tracking-[0.18em] uppercase text-[#43791f] mb-[0.9rem] px-[0.9rem] py-[0.35rem] rounded-full border border-current/25 bg-current/8 before:content-[''] before:size-[7px] before:rounded-full before:bg-current">{t('eyebrow')}</span>
           <h2 className="text-[1.7rem] md:text-[3.2vw] lg:text-[2.6rem] leading-[1.25] m-0 text-[#193174] font-bold" data-reveal="blur">
-            {t.titleStart}<em className="not-italic text-[#43791f]">{t.titleEm}</em>{t.titleEnd}
+            {t('titleStart')}<em className="not-italic text-[#43791f]">{t('titleEm')}</em>{t('titleEnd')}
           </h2>
         </div>
 
@@ -28,7 +29,7 @@ export default async function Divisions({ lang }: { lang: Locale }) {
             fling at either end from chaining out to the browser's back gesture.
             All of it is dropped at sm, where the row becomes a plain grid. */}
         <div className="flex gap-4 overflow-x-auto overflow-y-hidden py-1 pr-4 snap-x snap-mandatory touch-pan-x overscroll-x-contain scrollbar-none sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:overflow-visible sm:overflow-y-visible sm:py-0 sm:pr-0 sm:touch-auto sm:snap-none">
-          {t.items.map((division, i) => {
+          {items.map((division, i) => {
             const isFeatured = i === 0
             return (
               <div

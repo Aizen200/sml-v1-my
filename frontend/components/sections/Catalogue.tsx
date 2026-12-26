@@ -1,14 +1,14 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useMemo, useState, useSyncExternalStore } from 'react'
 
 import { PRODUCTS, type ProductCategory } from '@/data/products'
 import ProductCard from '@/components/ui/ProductCard'
-import { useI18n } from '@/components/i18n/I18nProvider'
 
 type TabKey = 'all' | ProductCategory
 
-/** tab order; each label is the dictionary's `catalogue.tabs[key]` */
+/** tab order; each label is the `catalogue.tabs` message for its key */
 const TABS: { key: TabKey }[] = [
   { key: 'all' },
   { key: 'insecticide' },
@@ -35,7 +35,7 @@ const getHash = () => window.location.hash.slice(1)
 const getServerHash = () => ''
 
 export default function Catalogue() {
-  const { t } = useI18n()
+  const t = useTranslations()
   const hash = useSyncExternalStore(subscribeToHash, getHash, getServerHash)
 
   // an explicit tab click outranks the hash for the rest of the visit
@@ -72,7 +72,7 @@ export default function Catalogue() {
             }`}
             onClick={() => setPicked(tab.key)}
           >
-            {t.catalogue.tabs[tab.key]}
+            {t(`catalogue.tabs.${tab.key}`)}
             <span className={`inline-block ml-[0.4rem] text-[0.74rem] ${active === tab.key ? 'opacity-80' : 'opacity-55'}`}>
               {counts[tab.key]}
             </span>
@@ -85,7 +85,7 @@ export default function Catalogue() {
           <ProductCard
             key={product.name}
             name={product.name}
-            tag={t.categories[product.cat]}
+            tag={t(`categories.${product.cat}`)}
             note={product.note}
             img={product.img}
             showLink
