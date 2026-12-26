@@ -27,6 +27,61 @@
     "website": "https://sml-ltd.com.br/"
   },
   {
+    "code": "US",
+    "flag": "🇺🇸",
+    "currency": "USD",
+    "defaultLocale": "en",
+    "countries": [
+      "US",
+      "PR"
+    ],
+    "phone": "+91 22 4345 2222",
+    "phoneHref": "tel:+912243452222",
+    "email": "sml@sml-ltd.com",
+    "address": [
+      "404/405, 604/605, 349,",
+      "Business Point, Western Express Highway,",
+      "Andheri (E), Mumbai 400069"
+    ]
+  },
+  {
+    "code": "EU",
+    "flag": "🇪🇺",
+    "currency": "EUR",
+    "defaultLocale": "en",
+    "countries": [
+      "AT",
+      "BE",
+      "BG",
+      "CY",
+      "DE",
+      "EE",
+      "ES",
+      "FI",
+      "FR",
+      "GR",
+      "HR",
+      "IE",
+      "IT",
+      "LT",
+      "LU",
+      "LV",
+      "MT",
+      "NL",
+      "PT",
+      "SI",
+      "SK"
+    ],
+    "phone": "+91 22 4345 2222",
+    "phoneHref": "tel:+912243452222",
+    "email": "sml@sml-ltd.com",
+    "address": [
+      "404/405, 604/605, 349,",
+      "Business Point, Western Express Highway,",
+      "Andheri (E), Mumbai 400069"
+    ]
+  },
+  {
     "code": "INTL",
     "flag": "🌐",
     "currency": "USD",

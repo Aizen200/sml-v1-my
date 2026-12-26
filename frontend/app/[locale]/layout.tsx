@@ -22,7 +22,8 @@ import '../globals.css'
    fonts.googleapis.com before it can paint text. Italic comes along for the
    highlighted phrase in the hero headline. */
 const montserrat = Montserrat({
-  subsets: ['latin'],
+  // cyrillic is for Russian; browsers only fetch it on pages that use it
+  subsets: ['latin', 'cyrillic'],
   style: ['normal', 'italic'],
   display: 'swap',
   variable: '--font-montserrat',

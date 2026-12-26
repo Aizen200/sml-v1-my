@@ -80,6 +80,11 @@ CloudFront). Without those, the country comes from **IPinfo Lite** if
 `IPINFO_TOKEN` is set, cached in the `ip_lookups` table for 30 days. IPinfo
 Lite gives country only, so state rules need a host that sends geo headers.
 
+On localhost there is no visitor address to look up, so outside production the
+API uses the country this machine's own connection comes out in (from
+Cloudflare's public trace page). Turn on a system-wide VPN and open `/` to see
+the language change; a VPN that is only a browser extension isn't seen.
+
 For testing: `GET /api/detect?country=IN&region=MH`. Outside production,
 `?ip=1.2.3.4` is accepted too.
 
@@ -93,7 +98,8 @@ default region (`INTL`) otherwise.
 ### Markets and prices
 
 A market is a region with its own currency and contact details. The seed
-creates `IN` (INR), `BR` (BRL, links to sml-ltd.com.br) and `INTL` (USD, the
+creates `IN` (INR), `BR` (BRL, links to sml-ltd.com.br), `US` (USD), `EU` (EUR,
+the countries that use the euro) and `INTL` (USD, the
 default). A market with no contact details of its own shows the head office's.
 
 Prices are set by hand for each region, not converted from exchange rates. A

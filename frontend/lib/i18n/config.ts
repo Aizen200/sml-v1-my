@@ -27,6 +27,10 @@ export const LOCALE_META: Record<
   gu: { native: 'ગુજરાતી', english: 'Gujarati', tag: 'gu-IN', short: 'ગુ' },
   pt: { native: 'Português', english: 'Portuguese', tag: 'pt-BR', short: 'PT' },
   es: { native: 'Español', english: 'Spanish', tag: 'es', short: 'ES' },
+  fr: { native: 'Français', english: 'French', tag: 'fr', short: 'FR' },
+  de: { native: 'Deutsch', english: 'German', tag: 'de', short: 'DE' },
+  nl: { native: 'Nederlands', english: 'Dutch', tag: 'nl', short: 'NL' },
+  ru: { native: 'Русский', english: 'Russian', tag: 'ru', short: 'RU' },
 }
 
 /**
@@ -43,6 +47,15 @@ export const COUNTRY_LOCALE: Record<string, Locale> = {
   ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', VE: 'es', EC: 'es',
   GT: 'es', CU: 'es', BO: 'es', DO: 'es', HN: 'es', PY: 'es', SV: 'es', NI: 'es',
   CR: 'es', PA: 'es', UY: 'es', PR: 'es',
+  // French-speaking
+  FR: 'fr', MC: 'fr', SN: 'fr', CI: 'fr', ML: 'fr', BF: 'fr', NE: 'fr', TG: 'fr',
+  BJ: 'fr', GA: 'fr', CG: 'fr', CD: 'fr',
+  // German-speaking. Switzerland is left to the browser's language, as it has several
+  DE: 'de', AT: 'de', LI: 'de',
+  // Dutch-speaking. Belgium is left to the browser's language, as it has both
+  NL: 'nl', SR: 'nl',
+  // Russian-speaking
+  RU: 'ru', BY: 'ru',
 }
 
 /**

@@ -46,5 +46,37 @@
     "tag": "es",
     "shortLabel": "ES",
     "isDefault": false
+  },
+  {
+    "code": "fr",
+    "nativeName": "Français",
+    "englishName": "French",
+    "tag": "fr",
+    "shortLabel": "FR",
+    "isDefault": false
+  },
+  {
+    "code": "de",
+    "nativeName": "Deutsch",
+    "englishName": "German",
+    "tag": "de",
+    "shortLabel": "DE",
+    "isDefault": false
+  },
+  {
+    "code": "nl",
+    "nativeName": "Nederlands",
+    "englishName": "Dutch",
+    "tag": "nl",
+    "shortLabel": "NL",
+    "isDefault": false
+  },
+  {
+    "code": "ru",
+    "nativeName": "Русский",
+    "englishName": "Russian",
+    "tag": "ru",
+    "shortLabel": "RU",
+    "isDefault": false
   }
 ]

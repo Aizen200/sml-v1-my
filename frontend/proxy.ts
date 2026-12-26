@@ -26,8 +26,12 @@ import { DEFAULT_MARKETS, MARKET_COOKIE, marketForCountry } from '@/lib/i18n/mar
  * stands in for the CDN's geo headers.
  */
 
-/** a first-visit redirect shouldn't wait longer than this on the backend */
-const DETECT_TIMEOUT_MS = 800
+/**
+ * A first-visit redirect shouldn't wait longer than this on the backend. In
+ * development the backend looks up this machine's own location, often through
+ * a VPN, so it gets longer.
+ */
+const DETECT_TIMEOUT_MS = process.env.NODE_ENV === 'production' ? 800 : 3500
 /** a detected region is a guess, so it is re-checked monthly; a picked one lasts a year */
 const DETECTED_MARKET_MAX_AGE = 60 * 60 * 24 * 30
 

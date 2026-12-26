@@ -12,7 +12,7 @@ export const LOCALE_COOKIE = 'NEXT_LOCALE'
  * also needs its font in app/[locale]/layout.tsx.
  */
 export const routing = defineRouting({
-  locales: ['en', 'hi', 'mr', 'gu', 'pt', 'es'],
+  locales: ['en', 'hi', 'mr', 'gu', 'pt', 'es', 'fr', 'de', 'nl', 'ru'],
   defaultLocale: 'en',
   // every URL carries its language: /en, /hi/products
   localePrefix: 'always',

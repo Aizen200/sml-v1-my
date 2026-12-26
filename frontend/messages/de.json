@@ -1,0 +1,483 @@
+{
+  "meta": {
+    "title": "SML Limited | Fortschrittliche Lösungen für die Landwirtschaft",
+    "description": "SML Limited (ehemals Sulphur Mills Limited) ist führend in Bodengesundheit, Pflanzenernährung, Pflanzenschutz und Biologika. Forschungsgetrieben sind wir seit 1971 für Landwirte in mehr als 80 Ländern da.",
+    "productsTitle": "Unsere Produkte | SML Limited",
+    "productsDescription": "Entdecken Sie den vollständigen SML-Katalog: Insektizide, Fungizide, Herbizide, Pflanzenernährung, Biologika und Wachstumsregulatoren aus fünf Jahrzehnten Forschung.",
+    "productNotFoundTitle": "Produkt nicht gefunden | SML Limited",
+    "productTitle": "{name} — {category} | SML Limited",
+    "productDescriptionWithComposition": "{name}: {composition}. {category} von SML Limited.",
+    "productDescription": "{name} – {category} von SML Limited."
+  },
+  "language": {
+    "label": "Sprache",
+    "choose": "Sprache wählen"
+  },
+  "region": {
+    "label": "Region",
+    "choose": "Region wählen",
+    "hint": "Bestimmt die angezeigte Währung und die Kontaktdaten",
+    "international": "International",
+    "localSite": "Zur lokalen Website"
+  },
+  "price": {
+    "title": "Preis in Ihrer Region",
+    "pack": "Packungsgröße",
+    "note": "Unverbindliche Richtpreise zuzüglich Steuern und Lieferung. Den endgültigen Preis für Ihr Gebiet bestätigt unser Team."
+  },
+  "header": {
+    "nav": {
+      "about": "Über uns",
+      "business": "Geschäftsbereiche",
+      "solutions": "Lösungen",
+      "contact": "Kontakt"
+    },
+    "india": "Indien",
+    "brazil": "Brasilien",
+    "downloadCatalogue": "Katalog herunterladen",
+    "catalogue": "Katalog",
+    "homeLabel": "Startseite SML Limited",
+    "exploreProducts": "Produkte entdecken",
+    "enquiry": "Anfrage",
+    "mobileNavLabel": "Mobile Navigation",
+    "tabs": {
+      "about": "Über uns",
+      "products": "Produkte",
+      "footprint": "Weltweite Präsenz",
+      "presence": "Zahlen",
+      "brochure": "Broschüre"
+    }
+  },
+  "hero": {
+    "imageAlt": "Ein Landwirt prüft bei Sonnenaufgang Pflanzendaten auf einem Tablet zwischen Reihen junger Pflanzen",
+    "eyebrow": "Wir verändern die Landwirtschaft seit 1971",
+    "titleStart": "Was wir essen, zählt. ",
+    "titleEm": "Wie wir es anbauen",
+    "titleEnd": ", zählt noch mehr.",
+    "sub": "SML Limited ist führend bei fortschrittlichen, forschungsbasierten Agrarlösungen: Bodengesundheit, Pflanzenernährung, Pflanzenschutz und Biologika, gewachsen aus fünf Jahrzehnten Wissenschaft.",
+    "explore": "Produkte entdecken",
+    "brochure": "Broschüre herunterladen"
+  },
+  "why": {
+    "eyebrow": "Warum SML",
+    "titleStart": "Ein Komplettpartner für ",
+    "titleEm": "moderne Landwirte",
+    "titleEnd": ".",
+    "body": "SML bietet alles, was moderne Landwirte brauchen, aus einer Hand: gewachsen aus fünf Jahrzehnten Forschung und geschätzt von Erzeugern in mehr als 80 Ländern.",
+    "rowLabel": "Das bietet SML",
+    "cardLabel": "{title} — Sortiment unter Unsere Lösungen ansehen",
+    "cards": {
+      "crop-nutrition": {
+        "title": "Pflanzenernährung",
+        "body": "Ausgewogene Ernährung für jedes Wachstumsstadium, wissenschaftlich fundiert."
+      },
+      "crop-protection": {
+        "title": "Pflanzenschutz",
+        "body": "Wirksamer, verantwortungsvoller Schutz von der Saat bis zur Ernte."
+      },
+      "other-insecticides": {
+        "title": "Weitere Insektizide",
+        "body": "Breit wirksame Schädlingsbekämpfung in allen wichtigen Kulturen."
+      },
+      "pgr": {
+        "title": "Wachstumsregulatoren",
+        "body": "Pflanzenwachstumsregulatoren, die den Ertrag steuern und formen."
+      },
+      "biologicals": {
+        "title": "Biologika",
+        "body": "Nachhaltige biologische Betriebsmittel, schonend für die Umwelt."
+      }
+    }
+  },
+  "about": {
+    "eyebrow": "Über SML",
+    "title": "Im Boden verwurzelt, von Forschung angetrieben",
+    "intro": "SML Limited, ehemals Sulphur Mills Limited, ist weltweit führend bei fortschrittlichen Agrarlösungen und verbindet Wissenschaft und Leidenschaft für Bodengesundheit, Ernährung, Biologika und Pflanzenschutz.",
+    "points": [
+      {
+        "lead": "Weltweite Präsenz:",
+        "body": "Das Vertrauen von Erzeugern in mehr als 80 Ländern, mit Büros in Indien, Brasilien und darüber hinaus."
+      },
+      {
+        "lead": "Forschung und Innovation:",
+        "body": "Wegweisende, moderne Formulierungen aus mehr als 50 Jahren engagierter Forschung."
+      },
+      {
+        "lead": "Bodengesundheit und Schutz:",
+        "body": "Ein umfassendes Sortiment aus Biologika, Pflanzenernährung und Pflanzenschutz."
+      }
+    ],
+    "cta": "Unsere Geschichte",
+    "imageAlt": "Hände pflanzen einen Setzling in eine Anzuchtschale"
+  },
+  "presence": {
+    "label": "SML auf einen Blick",
+    "stats": [
+      "Produktionseinheiten an unseren Standorten",
+      "Belieferte Länder auf allen Kontinenten",
+      "Produkte im umfassenden Sortiment",
+      "Weltweite Patente aus wegweisender F&E",
+      "Vertriebspartner im Netzwerk",
+      "Mit SML verbundene Erzeuger"
+    ]
+  },
+  "solutions": {
+    "eyebrow": "Unsere Lösungen",
+    "title": "Unser komplettes Produktangebot",
+    "sub": "Ernährung, Schutz, Biologika und Wachstumsregulierung, entwickelt und hergestellt in unseren eigenen Werken.",
+    "subCategories": "Unterkategorien",
+    "productCount": "{count, plural, one {# Produkt} other {# Produkte}}",
+    "onRequest": "Auf Anfrage",
+    "browseAll": "Gesamten Katalog ansehen",
+    "availableTitle": "Auf Anfrage erhältlich",
+    "availableBody": "Unser Team nennt Ihnen gern die vollständigen Spezifikationen und Verpackungsoptionen dieses Sortiments sowie die Zulassungsdaten für Ihren Markt.",
+    "enquireRange": "Zu diesem Sortiment anfragen",
+    "defaultNote": "Wegweisende Agrarlösung für optimale Pflanzenleistung und gesunde Kulturen.",
+    "viewSpec": "Datenblatt",
+    "viewSpecLabel": "Datenblatt für {name} ansehen",
+    "enquire": "Anfragen",
+    "enquireLabel": "Zu {name} anfragen",
+    "showMore": "Mehr anzeigen",
+    "left": "noch {count}"
+  },
+  "brand": {
+    "eyebrow": "Unsere Marke",
+    "title": "Ein Name. Ein Blatt.",
+    "taglineStart": "Von unserer Wissenschaft in Ihren Boden: ",
+    "taglineEm": "eine Ernte, die sich lohnt.",
+    "markAlt": "Markenzeichen Reap",
+    "bodyStart": "Die Marke ",
+    "bodyName": "Reap",
+    "bodyEnd": " steht für Qualität, die nährt, schützt sowie Wachstum und Ertrag steigert: Das Wort ist in ein Blatt verflochten, eine visuelle Hommage an unseren landwirtschaftlichen Auftrag.",
+    "pillars": [
+      {
+        "title": "Nähren",
+        "body": "Ausgewogene Ernährung für jedes Wachstumsstadium."
+      },
+      {
+        "title": "Schützen",
+        "body": "Verantwortungsvoller Schutz von der Saat bis zur Ernte."
+      },
+      {
+        "title": "Wachsen",
+        "body": "Mehr Ertrag, mehr Qualität, mehr Einkommen für Landwirte."
+      }
+    ],
+    "film": {
+      "label": "SML-Markenfilm",
+      "mute": "Video stummschalten",
+      "unmute": "Ton des Videos einschalten",
+      "volume": "Videolautstärke"
+    }
+  },
+  "mantra": {
+    "eyebrow": "Unser Leitsatz",
+    "titleStart": "",
+    "titleEm": "Mehr",
+    "titleEnd": " anbauen mit weniger",
+    "paragraphs": [
+      "Unsere Produkte wirken besser, werden effizienter und schneller aufgenommen und bleiben über einen größeren Teil des Wachstumszyklus verfügbar. Das steigert Produktivität und Qualität und hilft Landwirten, nachhaltig Gewinne zu erzielen.",
+      "Wir wollen stets die Dosierung optimieren, Kosten pro Hektar, Rückstände und Toxizität senken und nachteilige Umweltauswirkungen begrenzen. Unsere effizienten Formulierungen sind weitgehend lösungsmittelfrei und damit umweltfreundlich und nachhaltig.",
+      "Nachhaltiges Wachstum ist unser Ziel, an dem wir unermüdlich arbeiten. So leistet SML einen langfristigen und bedeutenden Beitrag zu Bodengesundheit, Einkommen der Landwirte und Ernährungssicherheit, wirkt dem Klimawandel entgegen und verbessert die Lebensqualität weltweit."
+    ],
+    "quote": "„Mehr mit weniger, für Landwirte und den Planeten.“",
+    "artAlt": "Mehr mit weniger",
+    "parts": [
+      {
+        "word": "Mehr",
+        "body": "Bessere Wirkung, schnellere Nährstoffaufnahme und Verfügbarkeit über einen größeren Teil des Wachstumszyklus: mehr Ertrag, mehr Qualität, mehr Einkommen für Landwirte."
+      },
+      {
+        "word": "Weniger",
+        "body": "Geringere Dosierung pro Hektar, weniger Rückstände und Toxizität und weitgehend lösungsmittelfreie Formulierungen: weniger Kosten und weniger Belastung für das Land rund um die Kultur."
+      }
+    ],
+    "interpretationTitle": "Bedeutung",
+    "interpretation": "„Mehr mit weniger“ heißt, aus jedem eingesetzten Betriebsmittel mehr herauszuholen und zugleich weniger in Boden, Wasser und Luft zu hinterlassen."
+  },
+  "footprint": {
+    "eyebrow": "Weltweite Präsenz",
+    "title": "Ein globales Unternehmen für Agrarlösungen",
+    "sub": "Wir sind ein globales Unternehmen für Agrarlösungen in den USA, Europa, Australien, dem Nahen Osten, Südamerika, Asien und Neuseeland.",
+    "mapAlt": "Weltweite Kundenreichweite von SML in mehr als 80 Ländern",
+    "legend": {
+      "plant": "Produktionseinheit",
+      "reach": "Weltweite Kundenreichweite von SML",
+      "hq": "Nationaler Hauptsitz"
+    },
+    "tooltip": {
+      "hq": "Nationaler Hauptsitz",
+      "hqNote": "Hauptsitz im Land",
+      "plant": "Produktionseinheit",
+      "plantNote": "Eines von über 6 SML-Werken",
+      "reach": "Kundenreichweite von SML",
+      "reachNote": "Eines von über 80 belieferten Ländern",
+      "none": "Außerhalb der aktuellen Reichweite",
+      "noneNote": "Noch nicht von SML beliefert"
+    }
+  },
+  "divisions": {
+    "eyebrow": "Unsere Geschäftsbereiche",
+    "titleStart": "Umfassende Agrarlösungen zur ",
+    "titleEm": "Unterstützung",
+    "titleEnd": " von Bodengesundheit, Pflanzenschutz und Erzeugern weltweit.",
+    "items": [
+      {
+        "name": "SML Limited",
+        "body": "Fortschrittliche Lösungen für Nährstoffe, Bodengesundheit, Pflanzenschutz und Biologika.",
+        "facts": [
+          "WDG-, SC- und EW-Formulierungen",
+          "100.000 t WDG-Kapazität",
+          "Über 6 Mio. Liter SC / EW"
+        ]
+      },
+      {
+        "name": "Sumil Chemical Industries",
+        "body": "Innovative Pflanzenschutzformulierungen für wichtige agrochemische Wirkstoffe.",
+        "facts": [
+          "Über 30 Jahre Produktion",
+          "Marketing und Export",
+          "Regionale Märkte und Exportmärkte"
+        ]
+      },
+      {
+        "name": "R3 Crop Care",
+        "body": "Synthese agrochemischer Wirkstoffe und fertiger Formulierungen.",
+        "facts": [
+          "Gegründet 1996",
+          "Vapi, Gujarat",
+          "7.000 t Jahreskapazität"
+        ]
+      },
+      {
+        "name": "NourishAg",
+        "body": "Ausgewogene Pflanzenernährung, die Ertrag und Bodenstruktur verbessert.",
+        "facts": [
+          "Erhält die organische Bodensubstanz",
+          "Senkt Treibhausgasemissionen",
+          "Verbessert die Erntequalität"
+        ]
+      },
+      {
+        "name": "Krishinnova",
+        "body": "Agrartechnologiezentren, die Erzeuger direkt schulen und beraten.",
+        "facts": [
+          "Zwei Beratungszentren",
+          "Bodenanalyse und Wettervorhersage",
+          "Drohnenspritzung und GAP-Schulung"
+        ]
+      },
+      {
+        "name": "Internationales Geschäft",
+        "body": "Drei Jahrzehnte Export über Allianzen und Vertriebsnetze von Tochtergesellschaften.",
+        "facts": [
+          "Über 80 Länder auf allen Kontinenten",
+          "Büro in Campinas, Brasilien, seit 2023",
+          "Schutzrechtlich gesicherte Formulierungen, lose und verpackt"
+        ]
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "titleStart": "Häufig gestellte",
+    "titleEnd": "Fragen",
+    "stillTitle": "Haben Sie noch eine Frage?",
+    "stillBody": "Unser Team hilft Ihnen gern. Melden Sie sich jederzeit für ein kostenloses Gespräch über Ihren Boden, Ihre Kultur oder Ihren Markt.",
+    "cta": "Jetzt starten",
+    "items": [
+      {
+        "q": "Was stellt SML her?",
+        "a": "SML stellt Formulierungen in vier Produktfamilien her: Pflanzenschutz (Insektizide, Fungizide und Herbizide), Pflanzenernährung, Biologika und Pflanzenwachstumsregulatoren. Die Produktion umfasst wasserdispergierbare Granulate (WDG), Suspensionskonzentrate (SC) und emulgierbare Lösungen (EW), mit einer WDG-Kapazität von 100.000 t, der größten der Welt."
+      },
+      {
+        "q": "Welche Länder beliefern Sie?",
+        "a": "Mehr als 80 Länder auf allen Kontinenten: die USA, Europa, Australien, den Nahen Osten, Südamerika, Asien und Neuseeland. Der Export begann vor rund drei Jahrzehnten und läuft heute über strategische Allianzen, vertragliche Verkaufsvereinbarungen und Vertriebsnetze von Tochtergesellschaften. Unsere jüngste Erweiterung ist ein Büro in Campinas, São Paulo, Brasilien, das im Dezember 2023 eröffnet wurde."
+      },
+      {
+        "q": "Wie fördern Ihre Produkte die Nachhaltigkeit?",
+        "a": "Unsere Formulierungen sollen die Nährstoffeffizienz erhöhen. Das verringert die Abhängigkeit von synthetischen Düngemitteln und hilft, organische Substanz und Struktur des Bodens zu erhalten. Außerdem sind sie weitgehend lösungsmittelfrei. SML berichtet durch diese Lösungen von 18 bis 84 % weniger Treibhausgasemissionen; diese Arbeit wurde mit dem FICCI Sustainable Agriculture Award für Dekarbonisierung in der Landwirtschaft ausgezeichnet."
+      },
+      {
+        "q": "Bieten Sie Beratung für Landwirte an?",
+        "a": "Ja. Unsere Krishinnova-Agrartechnologiezentren begleiten Sie von der Saat bis zur Ernte, mit Schulungen zur guten Agrarpraxis, Bodenanalysen, Wettervorhersagen, Drohnenspritzung und allgemeiner landwirtschaftlicher Beratung, als eigenständiges Angebot neben dem Produktsortiment."
+      },
+      {
+        "q": "Wie werde ich Händler oder Partner?",
+        "a": "Wir arbeiten mit mehr als 10.000 Vertriebspartnern über strategische Allianzen, vertragliche Verkaufsvereinbarungen und Vertriebsnetze von Tochtergesellschaften zusammen und liefern Groß- und Kleinpackungen. Rufen Sie uns unter +91 22 43452222 an oder melden Sie sich über den Kontaktbereich unten, um über Ihren Markt zu sprechen."
+      },
+      {
+        "q": "Wo finde ich technische Daten und Zulassungsdaten?",
+        "a": "Unser Produktkatalog enthält Angaben zu Zusammensetzung und Anwendung. Für Zulassungsdaten in einem bestimmten Markt erstellen unsere eigenen GLP- und NABL-akkreditierten Labore Dossiers für jedes Land. Kontaktieren Sie uns und nennen Sie den Markt und das Produkt."
+      }
+    ]
+  },
+  "cta": {
+    "eyebrow": "Kontakt aufnehmen",
+    "title": "Lassen Sie uns mehr mit weniger anbauen",
+    "body": "Ob Landwirt, Händler oder internationaler Partner: Unser Team hilft Ihnen gern, die richtige Lösung für Ihren Boden und Ihre Kultur zu finden.",
+    "email": "E-Mail an unser Team",
+    "imageAlt": "Landwirte begutachten eine Kultur auf dem Feld"
+  },
+  "footer": {
+    "about": "Ehemals Sulphur Mills Limited. Ein forschungsgetriebenes Unternehmen, das seit 1971 fortschrittliche Lösungen für Bodengesundheit, Ernährung, Biologika und Pflanzenschutz entwickelt.",
+    "columns": {
+      "about": {
+        "heading": "Über uns",
+        "purpose": "Unser Auftrag und unsere Werte",
+        "business": "Geschäftsbereiche",
+        "careers": "Karriere"
+      },
+      "solutions": {
+        "heading": "Unsere Lösungen",
+        "nutrition": "Pflanzenernährung",
+        "insecticides": "Insektizide",
+        "fungicides": "Fungizide",
+        "herbicides": "Herbizide",
+        "biologicals": "Biologika",
+        "pgr": "Wachstumsregulatoren"
+      }
+    },
+    "contact": "Kontakt",
+    "copyright": "Copyright © {year} SML Limited (ehemals Sulphur Mills Limited).",
+    "serving": "In über 80 Ländern aktiv"
+  },
+  "whatsapp": "Über WhatsApp chatten",
+  "categories": {
+    "insecticide": "Insektizid",
+    "other-insecticide": "Weiteres Insektizid",
+    "fungicide": "Fungizid",
+    "herbicide": "Herbizid",
+    "fertiliser": "Düngemittel",
+    "biological": "Biologikum",
+    "pgr": "Wachstumsregulator"
+  },
+  "families": {
+    "crop-nutrition": "Pflanzenernährung",
+    "crop-protection": "Pflanzenschutz",
+    "other-insecticides": "Weitere Insektizide",
+    "pgr": "Wachstumsregulatoren",
+    "biologicals": "Biologika"
+  },
+  "subRanges": {
+    "fertiliser": "Düngemittel",
+    "insecticide": "Insektizide",
+    "fungicide": "Fungizide",
+    "herbicide": "Herbizide",
+    "other-insecticide": "Unsere weiteren Insektizide",
+    "pgr": "Wachstumsregulatoren",
+    "biological": "Biologika"
+  },
+  "catalogue": {
+    "eyebrow": "Unsere Produkte",
+    "title": "Der vollständige SML-Katalog",
+    "sub": "Alle Formulierungen, die wir Erzeugern anbieten, in allen Kategorien. Wählen Sie eine Kategorie oder sehen Sie sich das gesamte Sortiment an.",
+    "tabs": {
+      "all": "Alle Produkte",
+      "insecticide": "Insektizide",
+      "other-insecticide": "Weitere Insektizide",
+      "fungicide": "Fungizide",
+      "herbicide": "Herbizide",
+      "fertiliser": "Pflanzenernährung",
+      "biological": "Biologika",
+      "pgr": "Wachstumsregulatoren"
+    },
+    "noImage": "Kein Bild",
+    "defaultNote": "Hochwertige SML-Formulierung",
+    "viewDetails": "Details ansehen"
+  },
+  "product": {
+    "notFound": "Produkt nicht gefunden",
+    "backToCatalogue": "Zurück zum Katalog",
+    "backToTheCatalogue": "Zurück zum Katalog",
+    "packShotAlt": "Verpackung von {name}",
+    "packShotSoon": "Produktbild folgt in Kürze",
+    "packSizes": "Erhältliche Packungsgrößen",
+    "sendEnquiry": "Anfrage senden",
+    "brochure": "Broschüre",
+    "composition": "Zusammensetzung",
+    "keyBenefits": "Wichtigste Vorteile",
+    "reasons": "{count, plural, one {# Grund} other {# Gründe}}",
+    "specifications": "Spezifikationen",
+    "spec": {
+      "name": "Produktname",
+      "category": "Kategorie",
+      "composition": "Zusammensetzung",
+      "packs": "Erhältliche Packungen",
+      "manufacturer": "Hergestellt von",
+      "manufacturerValue": "SML Limited (ehemals Sulphur Mills Limited)"
+    },
+    "usageTitle": "Anwendungshinweise",
+    "usageBody": "Wenden Sie das Produkt gemäß der empfohlenen Anbaupraxis für Ihre Kultur an. Dosierung und Zeitpunkt hängen vom Wachstumsstadium sowie von Boden und Wetter vor Ort ab. Unser Agronomie-Team bestätigt Ihnen vor der Spritzung gern das passende Programm für Ihr Feld.",
+    "fitTitle": "Nicht sicher, ob dieses Produkt passt?",
+    "fitBody": "Nennen Sie uns Kultur, Fläche und das beobachtete Problem. Unsere Agronomen empfehlen Ihnen Produkt und Dosierung passend zu Ihrem Feld.",
+    "expert": "Mit einem Experten sprechen",
+    "moreFrom": "Mehr aus der Kategorie {category}",
+    "viewAll": "Alle ansehen",
+    "noImage": "Kein Bild",
+    "viewSpec": "Datenblatt",
+    "benefitsMore": "Weitere Vorteile",
+    "viewLess": "Weniger anzeigen",
+    "viewMore": "{count} weitere anzeigen"
+  },
+  "enquiry": {
+    "roles": [
+      "Landwirt / Erzeuger",
+      "Großhändler / Händler",
+      "Agronom / Berater",
+      "Internationaler Partner",
+      "Sonstiges"
+    ],
+    "errors": {
+      "name": "Bitte geben Sie Ihren Namen an.",
+      "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+      "phone": "Bitte geben Sie eine Nummer an, unter der wir Sie erreichen."
+    },
+    "kindProduct": "Produktanfrage",
+    "kindRange": "Sortimentsanfrage",
+    "kindGeneral": "Kontakt aufnehmen",
+    "headingForm": "Anfrage senden",
+    "headingSent": "Anfrage bereit zum Senden",
+    "close": "Anfrageformular schließen",
+    "closeShort": "Schließen",
+    "thanks": "Vielen Dank, {name}",
+    "sentBody": "Ihre Angaben stehen in einer E-Mail an unser Team{about} bereit. Senden Sie sie aus Ihrem E-Mail-Programm ab, und wir melden uns innerhalb eines Werktags.",
+    "sentAbout": " zu {product}",
+    "openAgain": "E-Mail erneut öffnen",
+    "whatsappInstead": "Lieber per WhatsApp",
+    "intro": "Mit ein paar Angaben kann unser Agronomie-Team Ihnen Spezifikationen, Packungsgrößen und Preise für Ihr Gebiet nennen.",
+    "fields": {
+      "name": "Ihr Name",
+      "namePlaceholder": "Vollständiger Name",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "country": "Land / Region",
+      "countryPlaceholder": "Deutschland",
+      "role": "Ich bin",
+      "message": "Ihre Nachricht",
+      "messagePlaceholder": "Kultur, Fläche, benötigte Menge oder andere Angaben, die uns bei der Antwort helfen.",
+      "optional": "optional"
+    },
+    "submit": "Anfrage senden",
+    "orReach": "Oder erreichen Sie uns unter",
+    "mail": {
+      "subjectProduct": "Anfrage: SML {product}",
+      "subjectRange": "Anfrage: SML {range}",
+      "subjectGeneral": "Anfrage über die SML-Website",
+      "greeting": "Guten Tag, SML-Team,",
+      "askProduct": "ich hätte gern weitere Informationen zu {product}{category}: Spezifikationen, Packungsgrößen, Preise und Verfügbarkeit in meinem Gebiet.",
+      "askRange": "ich hätte gern weitere Informationen zu Ihrem Sortiment {range}: enthaltene Produkte, Packungsgrößen und Verfügbarkeit in meinem Markt.",
+      "askGeneral": "ich möchte mehr über SML-Produkte erfahren und wie sie zu meiner Kultur passen.",
+      "details": "MEINE ANGABEN",
+      "name": "Name",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "country": "Land / Region",
+      "role": "Ich bin",
+      "product": "Produkt",
+      "range": "Sortiment",
+      "message": "NACHRICHT",
+      "thanks": "Vielen Dank."
+    }
+  }
+}

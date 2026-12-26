@@ -112,11 +112,11 @@ async function main() {
       isDefault: market.isDefault ?? false,
       sortOrder: i,
     }
-    // markets edited through the API keep their values; only new ones are created
+    // markets edited through the API keep their values, apart from menu order
     await prisma.market.upsert({
       where: { code: market.code },
       create: { code: market.code, ...data },
-      update: overwrite ? data : {},
+      update: overwrite ? data : { sortOrder: i },
     })
   }
   console.log(`markets: ${MARKETS.length}`)

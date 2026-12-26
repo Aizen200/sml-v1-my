@@ -1,0 +1,483 @@
+{
+  "meta": {
+    "title": "SML Limited | Geavanceerde oplossingen voor de landbouw",
+    "description": "SML Limited (voorheen Sulphur Mills Limited) is toonaangevend in bodemgezondheid, gewasvoeding, gewasbescherming en biologische middelen. Gedreven door onderzoek staan we sinds 1971 klaar voor boeren in meer dan 80 landen.",
+    "productsTitle": "Onze producten | SML Limited",
+    "productsDescription": "Bekijk de volledige SML-catalogus: insecticiden, fungiciden, herbiciden, gewasvoeding, biologische middelen en groeiregulatoren, voortgekomen uit vijf decennia onderzoek.",
+    "productNotFoundTitle": "Product niet gevonden | SML Limited",
+    "productTitle": "{name} — {category} | SML Limited",
+    "productDescriptionWithComposition": "{name}: {composition}. {category} van SML Limited.",
+    "productDescription": "{name}, {category} van SML Limited."
+  },
+  "language": {
+    "label": "Taal",
+    "choose": "Kies uw taal"
+  },
+  "region": {
+    "label": "Regio",
+    "choose": "Kies uw regio",
+    "hint": "Bepaalt de valuta en contactgegevens die u ziet",
+    "international": "Internationaal",
+    "localSite": "Bezoek de lokale website"
+  },
+  "price": {
+    "title": "Prijs in uw regio",
+    "pack": "Verpakkingsgrootte",
+    "note": "Richtprijzen, exclusief belastingen en levering. Ons team bevestigt de definitieve prijs voor uw gebied."
+  },
+  "header": {
+    "nav": {
+      "about": "Over ons",
+      "business": "Onze activiteiten",
+      "solutions": "Onze oplossingen",
+      "contact": "Contact"
+    },
+    "india": "India",
+    "brazil": "Brazilië",
+    "downloadCatalogue": "Catalogus downloaden",
+    "catalogue": "Catalogus",
+    "homeLabel": "Startpagina SML Limited",
+    "exploreProducts": "Bekijk producten",
+    "enquiry": "Aanvraag",
+    "mobileNavLabel": "Mobiele navigatie",
+    "tabs": {
+      "about": "Over ons",
+      "products": "Producten",
+      "footprint": "Wereldwijde aanwezigheid",
+      "presence": "Bereik",
+      "brochure": "Brochure"
+    }
+  },
+  "hero": {
+    "imageAlt": "Een boer bekijkt bij zonsopgang gewasgegevens op een tablet, tussen rijen jong gewas",
+    "eyebrow": "Vernieuwt de landbouw sinds 1971",
+    "titleStart": "Wat we eten doet ertoe, maar ",
+    "titleEm": "hoe we het telen",
+    "titleEnd": " nog veel meer",
+    "sub": "SML Limited is toonaangevend in geavanceerde landbouwoplossingen op basis van onderzoek: bodemgezondheid, gewasvoeding, gewasbescherming en biologische middelen, gegroeid uit vijf decennia wetenschap.",
+    "explore": "Bekijk producten",
+    "brochure": "Brochure downloaden"
+  },
+  "why": {
+    "eyebrow": "Waarom SML",
+    "titleStart": "Een complete partner voor de ",
+    "titleEm": "moderne boer",
+    "titleEnd": ".",
+    "body": "SML biedt alles wat een moderne boer nodig heeft onder één dak, gegroeid uit vijf decennia onderzoek en vertrouwd door telers in meer dan 80 landen.",
+    "rowLabel": "Wat SML biedt",
+    "cardLabel": "{title} — bekijk het assortiment bij Onze oplossingen",
+    "cards": {
+      "crop-nutrition": {
+        "title": "Gewasvoeding",
+        "body": "Evenwichtige voeding voor elk gewasstadium, wetenschappelijk onderbouwd."
+      },
+      "crop-protection": {
+        "title": "Gewasbescherming",
+        "body": "Effectieve, verantwoorde bescherming van zaad tot oogst."
+      },
+      "other-insecticides": {
+        "title": "Overige insecticiden",
+        "body": "Breedwerkende plaagbestrijding in alle belangrijke gewassen."
+      },
+      "pgr": {
+        "title": "Groeiregulatoren",
+        "body": "Plantengroeiregulatoren die de opbrengst sturen en vormgeven."
+      },
+      "biologicals": {
+        "title": "Biologische middelen",
+        "body": "Duurzame biologische middelen, vriendelijk voor het milieu."
+      }
+    }
+  },
+  "about": {
+    "eyebrow": "Over SML",
+    "title": "Geworteld in de bodem, gedreven door onderzoek",
+    "intro": "SML Limited, voorheen Sulphur Mills Limited, is wereldwijd toonaangevend in geavanceerde landbouwoplossingen en brengt wetenschap en passie samen in bodemgezondheid, voeding, biologische middelen en gewasbescherming.",
+    "points": [
+      {
+        "lead": "Wereldwijd bereik:",
+        "body": "Vertrouwd door telers in meer dan 80 landen, met kantoren in India, Brazilië en daarbuiten."
+      },
+      {
+        "lead": "Onderzoek en innovatie:",
+        "body": "Baanbrekende, moderne formuleringen op basis van meer dan 50 jaar gericht onderzoek."
+      },
+      {
+        "lead": "Bodemgezondheid en bescherming:",
+        "body": "Een compleet assortiment biologische middelen, gewasvoeding en gewasbescherming."
+      }
+    ],
+    "cta": "Ons verhaal",
+    "imageAlt": "Handen planten een zaailing in een kweektray"
+  },
+  "presence": {
+    "label": "SML in één oogopslag",
+    "stats": [
+      "Productie-eenheden op al onze locaties",
+      "Bereikte landen op elk continent",
+      "Producten in het complete assortiment",
+      "Wereldwijde octrooien uit baanbrekende R&D",
+      "Handelspartners in het netwerk",
+      "Telers verbonden met SML"
+    ]
+  },
+  "solutions": {
+    "eyebrow": "Onze oplossingen",
+    "title": "Ons complete productaanbod",
+    "sub": "Voeding, bescherming, biologische middelen en groeiregulatie, ontwikkeld en geproduceerd in onze eigen faciliteiten.",
+    "subCategories": "Subcategorieën",
+    "productCount": "{count, plural, one {# product} other {# producten}}",
+    "onRequest": "Op aanvraag",
+    "browseAll": "Bekijk de volledige catalogus",
+    "availableTitle": "Beschikbaar op aanvraag",
+    "availableBody": "Ons team deelt graag de volledige specificaties en verpakkingsopties van dit assortiment, plus de registratiegegevens voor uw markt.",
+    "enquireRange": "Informeer naar dit assortiment",
+    "defaultNote": "Innovatieve landbouwoplossing, geformuleerd voor optimale plantprestaties en gewasgezondheid.",
+    "viewSpec": "Bekijk specificaties",
+    "viewSpecLabel": "Bekijk de specificaties van {name}",
+    "enquire": "Aanvragen",
+    "enquireLabel": "Informeer naar {name}",
+    "showMore": "Meer tonen",
+    "left": "nog {count}"
+  },
+  "brand": {
+    "eyebrow": "Ons merk",
+    "title": "Eén naam. Eén blad.",
+    "taglineStart": "Van onze wetenschap naar uw bodem, ",
+    "taglineEm": "een oogst die de moeite waard is.",
+    "markAlt": "Logo van het merk Reap",
+    "bodyStart": "Het merk ",
+    "bodyName": "Reap",
+    "bodyEnd": " staat bekend om kwaliteit die helpt voeden, beschermen en groei en opbrengst verhogen: het woord is verweven in een blad, een visueel eerbetoon aan onze missie in de landbouw.",
+    "pillars": [
+      {
+        "title": "Voeden",
+        "body": "Evenwichtige voeding voor elk stadium van het gewas."
+      },
+      {
+        "title": "Beschermen",
+        "body": "Verantwoorde bescherming van zaad tot oogst."
+      },
+      {
+        "title": "Groeien",
+        "body": "Meer opbrengst, meer kwaliteit, meer inkomen voor de boer."
+      }
+    ],
+    "film": {
+      "label": "SML-merkfilm",
+      "mute": "Geluid van video uitzetten",
+      "unmute": "Geluid van video aanzetten",
+      "volume": "Videovolume"
+    }
+  },
+  "mantra": {
+    "eyebrow": "Ons motto",
+    "titleStart": "",
+    "titleEm": "Meer",
+    "titleEnd": " telen met minder",
+    "paragraphs": [
+      "Onze producten zorgen voor een betere werking en een efficiëntere, snellere opname van voedingsstoffen, en blijven langer beschikbaar in de gewascyclus. Dat verhoogt de productiviteit en kwaliteit en helpt boeren duurzaam winst te maken.",
+      "We streven er altijd naar om de dosering te optimaliseren, de kosten per hectare, residuen en toxiciteit te verlagen en nadelige gevolgen voor het milieu te beperken. Onze efficiënte formuleringen zijn grotendeels vrij van oplosmiddelen en daardoor milieuvriendelijk en duurzaam.",
+      "Duurzame groei is ons doel, en daar werken we onvermoeibaar aan. Zo heeft SML een blijvende en betekenisvolle invloed op bodemgezondheid, het inkomen van boeren en voedselzekerheid, terwijl we klimaatverandering tegengaan en de levenskwaliteit wereldwijd verbeteren."
+    ],
+    "quote": "“Meer met minder, voor de boer én de planeet.”",
+    "artAlt": "Meer met minder",
+    "parts": [
+      {
+        "word": "Meer",
+        "body": "Betere werking, snellere opname van voedingsstoffen en beschikbaarheid gedurende een groter deel van de gewascyclus: meer opbrengst, meer kwaliteit, meer inkomen voor de boer."
+      },
+      {
+        "word": "Minder",
+        "body": "Lagere dosering per hectare, minder residu en toxiciteit, en formuleringen die grotendeels vrij zijn van oplosmiddelen: minder kosten en minder belasting van het land rond het gewas."
+      }
+    ],
+    "interpretationTitle": "Betekenis",
+    "interpretation": "“Meer met minder” betekent meer halen uit alles wat een boer toepast, en tegelijk minder achterlaten in de bodem, het water en de lucht."
+  },
+  "footprint": {
+    "eyebrow": "Wereldwijde aanwezigheid",
+    "title": "Een wereldwijd bedrijf in landbouwoplossingen",
+    "sub": "We zijn een wereldwijd bedrijf in landbouwoplossingen, actief in de VS, Europa, Australië, het Midden-Oosten, Zuid-Amerika, Azië en Nieuw-Zeeland.",
+    "mapAlt": "Wereldwijd klantbereik van SML in meer dan 80 landen",
+    "legend": {
+      "plant": "Productie-eenheid",
+      "reach": "Wereldwijd klantbereik van SML",
+      "hq": "Nationaal hoofdkantoor"
+    },
+    "tooltip": {
+      "hq": "Nationaal hoofdkantoor",
+      "hqNote": "Hoofdkantoor van het land",
+      "plant": "Productie-eenheid",
+      "plantNote": "Een van de 6+ SML-fabrieken",
+      "reach": "Klantbereik van SML",
+      "reachNote": "Een van de 80+ landen die we bedienen",
+      "none": "Buiten het huidige bereik",
+      "noneNote": "Nog niet door SML beleverd"
+    }
+  },
+  "divisions": {
+    "eyebrow": "Onze activiteiten",
+    "titleStart": "Complete landbouwoplossingen, ontworpen ter ",
+    "titleEm": "ondersteuning",
+    "titleEnd": " van bodemgezondheid, gewasbescherming en telers wereldwijd.",
+    "items": [
+      {
+        "name": "SML Limited",
+        "body": "Geavanceerde oplossingen voor voedingsstoffen, bodemgezondheid, gewasbescherming en biologische middelen.",
+        "facts": [
+          "WDG-, SC- en EW-formuleringen",
+          "WDG-capaciteit van 100.000 ton",
+          "Ruim 6 miljoen liter SC / EW"
+        ]
+      },
+      {
+        "name": "Sumil Chemical Industries",
+        "body": "Innovatieve gewasbeschermingsformuleringen voor belangrijke agrochemische werkzame stoffen.",
+        "facts": [
+          "Meer dan 30 jaar productie",
+          "Marketing en export",
+          "Regionale en exportmarkten"
+        ]
+      },
+      {
+        "name": "R3 Crop Care",
+        "body": "Synthese van agrochemische werkzame stoffen en kant-en-klare formuleringen.",
+        "facts": [
+          "Opgericht in 1996",
+          "Vapi, Gujarat",
+          "Jaarcapaciteit van 7.000 ton"
+        ]
+      },
+      {
+        "name": "NourishAg",
+        "body": "Evenwichtige gewasvoeding die zowel de opbrengst als de bodemstructuur verbetert.",
+        "facts": [
+          "Behoudt organische stof in de bodem",
+          "Vermindert broeikasgasemissies",
+          "Verbetert de kwaliteit van de oogst"
+        ]
+      },
+      {
+        "name": "Krishinnova",
+        "body": "Landbouwtechnologiecentra die telers rechtstreeks opleiden en adviseren.",
+        "facts": [
+          "Twee adviescentra",
+          "Bodemanalyse en weersverwachting",
+          "Spuiten met drones en GAP-training"
+        ]
+      },
+      {
+        "name": "Internationale activiteiten",
+        "body": "Drie decennia export via allianties en distributienetwerken van dochterondernemingen.",
+        "facts": [
+          "Meer dan 80 landen op alle continenten",
+          "Kantoor in Campinas, Brazilië, sinds 2023",
+          "Door IE beschermde formuleringen, bulk en detail"
+        ]
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "titleStart": "Veelgestelde",
+    "titleEnd": "vragen",
+    "stillTitle": "Hebt u nog een vraag?",
+    "stillBody": "Ons team helpt u graag. Neem gerust contact op voor een gratis gesprek over uw bodem, uw gewas of uw markt.",
+    "cta": "Aan de slag",
+    "items": [
+      {
+        "q": "Wat produceert SML?",
+        "a": "SML produceert formuleringen in vier productgroepen: gewasbescherming (insecticiden, fungiciden en herbiciden), gewasvoeding, biologische middelen en plantengroeiregulatoren. De productie omvat in water dispergeerbare granulaten (WDG), suspensieconcentraten (SC) en emulgeerbare oplossingen (EW), met een WDG-capaciteit van 100.000 ton, de grootste ter wereld."
+      },
+      {
+        "q": "Aan welke landen levert u?",
+        "a": "Meer dan 80 landen op elk continent: de VS, Europa, Australië, het Midden-Oosten, Zuid-Amerika, Azië en Nieuw-Zeeland. De export begon ongeveer drie decennia geleden en verloopt nu via strategische allianties, contractuele verkoopafspraken en distributienetwerken van dochterondernemingen. Onze meest recente uitbreiding is een kantoor in Campinas, São Paulo, Brazilië, geopend in december 2023."
+      },
+      {
+        "q": "Hoe dragen uw producten bij aan duurzaamheid?",
+        "a": "Onze formuleringen zijn ontworpen om voedingsstoffen efficiënter te benutten. Daardoor is minder kunstmest nodig en blijven organische stof en structuur van de bodem beter behouden. Ze zijn ook grotendeels vrij van oplosmiddelen. SML meldt dat deze oplossingen de uitstoot van broeikasgassen met 18 tot 84% verminderen, werk dat is bekroond met de FICCI Sustainable Agriculture Award voor decarbonisatie in de landbouw."
+      },
+      {
+        "q": "Biedt u advies aan boeren?",
+        "a": "Ja. Onze Krishinnova-landbouwtechnologiecentra bieden begeleiding van zaad tot oogst, training in goede landbouwpraktijken, bodemanalyse, weersverwachtingen, spuiten met drones en algemeen landbouwadvies, als zelfstandige ondersteuning naast het productassortiment."
+      },
+      {
+        "q": "Hoe word ik distributeur of partner?",
+        "a": "We werken met meer dan 10.000 handelspartners via strategische allianties, contractuele verkoopafspraken en distributienetwerken van dochterondernemingen, en leveren zowel bulk- als kleinverpakkingen. Bel ons op +91 22 43452222 of neem contact op via het contactgedeelte hieronder om uw markt te bespreken."
+      },
+      {
+        "q": "Waar vind ik technische gegevens en registratiegegevens?",
+        "a": "Onze productcatalogus vermeldt de samenstelling en toepassing. Voor registratiegegevens in een bepaalde markt stellen onze eigen GLP- en NABL-geaccrediteerde laboratoria per land dossiers op. Neem contact met ons op en vermeld om welke markt en welk product het gaat."
+      }
+    ]
+  },
+  "cta": {
+    "eyebrow": "Neem contact op",
+    "title": "Laten we meer telen met minder",
+    "body": "Of u nu boer, distributeur of internationale partner bent, ons team helpt u graag de juiste oplossing te vinden voor uw bodem en uw gewas.",
+    "email": "E-mail ons team",
+    "imageAlt": "Boeren bekijken een gewas op het veld"
+  },
+  "footer": {
+    "about": "Voorheen Sulphur Mills Limited. Een door onderzoek gedreven organisatie die sinds 1971 geavanceerde oplossingen ontwikkelt voor bodemgezondheid, voeding, biologische middelen en gewasbescherming.",
+    "columns": {
+      "about": {
+        "heading": "Over ons",
+        "purpose": "Ons doel en onze waarden",
+        "business": "Onze activiteiten",
+        "careers": "Vacatures"
+      },
+      "solutions": {
+        "heading": "Onze oplossingen",
+        "nutrition": "Gewasvoeding",
+        "insecticides": "Insecticiden",
+        "fungicides": "Fungiciden",
+        "herbicides": "Herbiciden",
+        "biologicals": "Biologische middelen",
+        "pgr": "Groeiregulatoren"
+      }
+    },
+    "contact": "Contact",
+    "copyright": "Copyright © {year} SML Limited (voorheen Sulphur Mills Limited).",
+    "serving": "Actief in meer dan 80 landen"
+  },
+  "whatsapp": "Chat via WhatsApp",
+  "categories": {
+    "insecticide": "Insecticide",
+    "other-insecticide": "Overig insecticide",
+    "fungicide": "Fungicide",
+    "herbicide": "Herbicide",
+    "fertiliser": "Meststof",
+    "biological": "Biologisch middel",
+    "pgr": "Groeiregulator"
+  },
+  "families": {
+    "crop-nutrition": "Gewasvoeding",
+    "crop-protection": "Gewasbescherming",
+    "other-insecticides": "Overige insecticiden",
+    "pgr": "Groeiregulatoren",
+    "biologicals": "Biologische middelen"
+  },
+  "subRanges": {
+    "fertiliser": "Meststoffen",
+    "insecticide": "Insecticiden",
+    "fungicide": "Fungiciden",
+    "herbicide": "Herbiciden",
+    "other-insecticide": "Onze overige insecticiden",
+    "pgr": "Groeiregulatoren",
+    "biological": "Biologische middelen"
+  },
+  "catalogue": {
+    "eyebrow": "Onze producten",
+    "title": "De complete SML-catalogus",
+    "sub": "Alle formuleringen die we aan telers leveren, in alle categorieën. Kies een categorie of bekijk het volledige assortiment.",
+    "tabs": {
+      "all": "Alle producten",
+      "insecticide": "Insecticiden",
+      "other-insecticide": "Overige insecticiden",
+      "fungicide": "Fungiciden",
+      "herbicide": "Herbiciden",
+      "fertiliser": "Gewasvoeding",
+      "biological": "Biologische middelen",
+      "pgr": "Groeiregulatoren"
+    },
+    "noImage": "Geen afbeelding",
+    "defaultNote": "Hoogwaardige SML-formulering",
+    "viewDetails": "Bekijk details"
+  },
+  "product": {
+    "notFound": "Product niet gevonden",
+    "backToCatalogue": "Terug naar catalogus",
+    "backToTheCatalogue": "Terug naar de catalogus",
+    "packShotAlt": "Verpakking van {name}",
+    "packShotSoon": "Productfoto volgt binnenkort",
+    "packSizes": "Beschikbare verpakkingen",
+    "sendEnquiry": "Aanvraag versturen",
+    "brochure": "Brochure",
+    "composition": "Samenstelling",
+    "keyBenefits": "Belangrijkste voordelen",
+    "reasons": "{count, plural, one {# reden} other {# redenen}}",
+    "specifications": "Specificaties",
+    "spec": {
+      "name": "Productnaam",
+      "category": "Categorie",
+      "composition": "Samenstelling",
+      "packs": "Beschikbare verpakkingen",
+      "manufacturer": "Geproduceerd door",
+      "manufacturerValue": "SML Limited (voorheen Sulphur Mills Limited)"
+    },
+    "usageTitle": "Gebruiksadvies",
+    "usageBody": "Pas toe volgens de aanbevolen landbouwpraktijk voor uw gewas. Dosering en timing verschillen per gewasstadium en per lokale bodem- en weersomstandigheden. Ons agronomieteam kan vóór het spuiten het juiste programma voor uw perceel bevestigen.",
+    "fitTitle": "Twijfelt u of dit het juiste product is?",
+    "fitBody": "Vertel ons uw gewas, oppervlakte en het probleem dat u ziet. Onze agronomen wijzen u het product en de dosering die bij uw perceel passen.",
+    "expert": "Spreek met een expert",
+    "moreFrom": "Meer in {category}",
+    "viewAll": "Alles bekijken",
+    "noImage": "Geen afbeelding",
+    "viewSpec": "Bekijk specificaties",
+    "benefitsMore": "Overige voordelen",
+    "viewLess": "Minder tonen",
+    "viewMore": "Nog {count} tonen"
+  },
+  "enquiry": {
+    "roles": [
+      "Boer / Teler",
+      "Distributeur / Dealer",
+      "Agronoom / Adviseur",
+      "Internationale partner",
+      "Anders"
+    ],
+    "errors": {
+      "name": "Vul uw naam in.",
+      "email": "Vul een geldig e-mailadres in.",
+      "phone": "Vul een nummer in waarop we u kunnen bereiken."
+    },
+    "kindProduct": "Productaanvraag",
+    "kindRange": "Assortimentsaanvraag",
+    "kindGeneral": "Neem contact op",
+    "headingForm": "Aanvraag versturen",
+    "headingSent": "Aanvraag klaar om te versturen",
+    "close": "Aanvraagformulier sluiten",
+    "closeShort": "Sluiten",
+    "thanks": "Bedankt, {name}",
+    "sentBody": "Uw gegevens staan klaar in een e-mail aan ons team{about}. Verstuur deze vanuit uw e-mailprogramma en we reageren binnen één werkdag.",
+    "sentAbout": " over {product}",
+    "openAgain": "E-mail opnieuw openen",
+    "whatsappInstead": "Liever via WhatsApp",
+    "intro": "Met een paar gegevens kan onze agronomieafdeling u de specificaties, verpakkingen en prijzen voor uw gebied sturen.",
+    "fields": {
+      "name": "Uw naam",
+      "namePlaceholder": "Volledige naam",
+      "email": "E-mail",
+      "phone": "Telefoon",
+      "country": "Land / regio",
+      "countryPlaceholder": "Nederland",
+      "role": "Ik ben",
+      "message": "Uw bericht",
+      "messagePlaceholder": "Gewas, oppervlakte, benodigde hoeveelheid of iets anders dat ons helpt u goed te antwoorden.",
+      "optional": "optioneel"
+    },
+    "submit": "Aanvraag versturen",
+    "orReach": "Of bereik ons via",
+    "mail": {
+      "subjectProduct": "Aanvraag: SML {product}",
+      "subjectRange": "Aanvraag: SML {range}",
+      "subjectGeneral": "Aanvraag via de SML-website",
+      "greeting": "Beste SML-team,",
+      "askProduct": "Ik ontvang graag meer informatie over {product}{category}: specificaties, verpakkingen, prijzen en beschikbaarheid in mijn gebied.",
+      "askRange": "Ik ontvang graag meer informatie over uw assortiment {range}: de producten, verpakkingen en beschikbaarheid in mijn markt.",
+      "askGeneral": "Ik wil graag meer weten over SML-producten en hoe ze bij mijn gewas passen.",
+      "details": "MIJN GEGEVENS",
+      "name": "Naam",
+      "email": "E-mail",
+      "phone": "Telefoon",
+      "country": "Land / regio",
+      "role": "Ik ben",
+      "product": "Product",
+      "range": "Assortiment",
+      "message": "BERICHT",
+      "thanks": "Dank u wel."
+    }
+  }
+}

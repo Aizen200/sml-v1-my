@@ -48,7 +48,7 @@ export interface Detection {
   country: string | null
   region: string | null
   /** where the country came from */
-  countrySource: 'query' | 'header' | 'ipinfo' | 'none'
+  countrySource: 'query' | 'header' | 'ip' | 'none'
 }
 
 /**
@@ -87,7 +87,7 @@ export async function detect(req: Request, input: DetectInput, catalog: Catalog)
   if (!country) {
     // req.ip honours X-Forwarded-For only when TRUST_PROXY is on
     country = await countryFromIp(input.ip ?? req.ip ?? null)
-    if (country) countrySource = 'ipinfo'
+    if (country) countrySource = 'ip'
   }
 
   const base = { market: marketOf(country), country, region, countrySource }

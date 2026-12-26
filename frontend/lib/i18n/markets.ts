@@ -70,6 +70,26 @@ export const DEFAULT_MARKETS: Market[] = [
     website: 'https://sml-ltd.com.br/',
   },
   {
+    code: 'US',
+    flag: '🇺🇸',
+    currency: 'USD',
+    defaultLocale: 'en',
+    countries: ['US', 'PR'],
+    ...HEAD_OFFICE,
+  },
+  {
+    // the countries that use the euro, not the whole EU
+    code: 'EU',
+    flag: '🇪🇺',
+    currency: 'EUR',
+    defaultLocale: 'en',
+    countries: [
+      'AT', 'BE', 'BG', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR',
+      'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SI', 'SK',
+    ],
+    ...HEAD_OFFICE,
+  },
+  {
     code: 'INTL',
     flag: '🌐',
     currency: 'USD',
