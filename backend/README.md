@@ -30,7 +30,7 @@ missing. To replace them with the files, run
 
 The website bundles its own copy of this data as a fallback for when the API
 is down. After adding a key to a dictionary, add it in both places: the
-website's `frontend/lib/i18n/dictionaries/` and `prisma/data/dictionaries/`
+website's `frontend/messages/` and `prisma/data/dictionaries/`
 here, then re-run the seed.
 
 ## Scripts
