@@ -34,13 +34,13 @@ export const LOCALE_META: Record<
 }
 
 /**
- * Countries whose visitors land on a language other than English, keyed by
+ * Countries whose visitors land on a set language, keyed by
  * ISO 3166-1 alpha-2 code as the CDN reports it. Anywhere not listed falls
  * through to the browser's Accept-Language, then to English.
  */
 export const COUNTRY_LOCALE: Record<string, Locale> = {
-  // India — the home market
-  IN: 'hi',
+  // India — English, whatever the browser's language; some states have their own below
+  IN: 'en',
   // Portuguese-speaking — Brazil is where the overseas office is
   BR: 'pt', PT: 'pt', AO: 'pt', MZ: 'pt',
   // Spanish-speaking
@@ -62,7 +62,7 @@ export const COUNTRY_LOCALE: Record<string, Locale> = {
  * States whose visitors get their own language rather than the country's,
  * keyed `<country>-<subdivision>` with the ISO 3166-2 code the CDN reports
  * (Vercel's x-vercel-ip-country-region, Cloudflare's cf-region-code). This is
- * checked before COUNTRY_LOCALE, so the rest of India still lands on Hindi.
+ * checked before COUNTRY_LOCALE, so the rest of India still lands on English.
  */
 export const REGION_LOCALE: Record<string, Locale> = {
   'IN-MH': 'mr', // Maharashtra

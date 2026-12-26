@@ -11,5 +11,5 @@ jobs:
     steps:
       - name: Ping Backend URL
         run: |
-          curl -I https://codingplatform-32vc.onrender.com/
+          curl -fsS --max-time 120 https://sml-v1-my.onrender.com/health
           echo "Ping sent to keep Render service alive"

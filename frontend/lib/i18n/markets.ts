@@ -55,7 +55,7 @@ export const DEFAULT_MARKETS: Market[] = [
     code: 'IN',
     flag: '🇮🇳',
     currency: 'INR',
-    defaultLocale: 'hi',
+    defaultLocale: 'en',
     countries: ['IN'],
     ...HEAD_OFFICE,
   },
