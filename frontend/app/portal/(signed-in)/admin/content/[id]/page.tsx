@@ -11,7 +11,7 @@ import { Alert, Badge, Button, Card, Field, INPUT, label, Modal, PageHead } from
 import ViewPost from '@/components/portal/ViewPost'
 import { Fields, History } from '@/components/portal/VersionView'
 import { api, useAction, useApi } from '@/lib/portal/api'
-import { needsApproval, type Content } from '@/lib/portal/types'
+import { hasTechnicalDetails, type Content } from '@/lib/portal/types'
 
 function ScheduleModal({ onSend, onClose }: { onSend: (iso: string) => Promise<unknown>; onClose: () => void }) {
   const [when, setWhen] = useState('')
@@ -42,7 +42,7 @@ function ScheduleModal({ onSend, onClose }: { onSend: (iso: string) => Promise<u
 /** Both halves of the newest version in one form. */
 function Editor({ content, onSaved, onChanged }: { content: Content; onSaved: () => void; onChanged: (unsaved: boolean) => void }) {
   const newest = content.versions[0]
-  const hasTechnical = needsApproval(content.type)
+  const hasTechnical = hasTechnicalDetails(content.type)
   const [saved, setSaved] = useState(() => ({
     text: toDraft(newest.title, newest.payload),
     technical: toTechnicalDraft(newest.payload),
@@ -103,18 +103,18 @@ export default function AdminContentItemPage() {
   const path = `/admin/content/${id}`
   const { data, error, reload } = useApi<{ content: Content }>(path)
   const { busy, error: failed, run } = useAction()
-  const [dialog, setDialog] = useState<'schedule' | 'reject' | 'submit' | 'approve' | null>(null)
+  const [dialog, setDialog] = useState<'schedule' | 'reject' | null>(null)
   const [unsaved, setUnsaved] = useState(false)
 
   if (!data) return error ? <Alert>{error}</Alert> : <p>Loading…</p>
   const { content } = data
   const newest = content.versions[0]
-  const ready = content.status === (needsApproval(content.type) ? 'APPROVED' : 'SUBMITTED')
 
   const open = content.status === 'DRAFT' || content.status === 'REJECTED'
   const submitted = content.status === 'SUBMITTED'
   const editable = (open || submitted) && !newest.publishedAt
-  const awaitingApproval = submitted && !ready
+  const live = content.status === 'PUBLISHED'
+  const rejectable = content.status === 'APPROVED' || (editable && content.status !== 'REJECTED')
   // what's on the screen but not saved would be left out
   const blocked = busy || (editable && unsaved)
 
@@ -135,17 +135,7 @@ export default function AdminContentItemPage() {
             Create a new version
           </Button>
         )}
-        {open && (
-          <Button tone="primary" disabled={blocked} onClick={() => setDialog('submit')}>
-            Submit
-          </Button>
-        )}
-        {awaitingApproval && (
-          <Button tone="primary" disabled={blocked} onClick={() => setDialog('approve')}>
-            Approve
-          </Button>
-        )}
-        {ready && (
+        {!live && (
           <>
             <Button
               tone="primary"
@@ -159,9 +149,9 @@ export default function AdminContentItemPage() {
             </Button>
           </>
         )}
-        {(ready || awaitingApproval) && (
+        {rejectable && (
           <Button tone="danger" disabled={blocked} onClick={() => setDialog('reject')}>
-            Send back
+            Reject
           </Button>
         )}
         {content.publishedVersionId && (
@@ -173,9 +163,10 @@ export default function AdminContentItemPage() {
       <Alert>{failed?.message}</Alert>
       <p className="mb-5 text-sm">
         <Badge value={content.status} />{' '}
-        {open && 'Submit it when it is ready, then it can be ' + (needsApproval(content.type) ? 'approved and published.' : 'published.')}
-        {awaitingApproval && 'It has to be approved before it can be published.'}
-        {content.status === 'APPROVED' && 'Approved text is locked. Send it back to change it.'}
+        {editable && unsaved
+          ? 'Save your changes first, then you can publish.'
+          : submitted && 'Submitted for you to publish or reject.'}
+        {content.status === 'APPROVED' && 'Approved text is locked. Reject it to change it.'}
       </p>
       {editable ? (
         <Editor key={newest.id} content={content} onSaved={reload} onChanged={setUnsaved} />
@@ -184,7 +175,7 @@ export default function AdminContentItemPage() {
           <Card title={`Text, version ${newest.versionNumber}`}>
             <Fields version={newest} side="text" />
           </Card>
-          {needsApproval(content.type) && (
+          {hasTechnicalDetails(content.type) && (
             <Card title={`Technical details, version ${newest.versionNumber}`}>
               <Fields version={newest} side="technical" />
             </Card>
@@ -212,19 +203,10 @@ export default function AdminContentItemPage() {
           onSend={(scheduledPublishAt) => send('schedule', { versionId: newest.id, scheduledPublishAt })}
         />
       )}
-      {(dialog === 'submit' || dialog === 'approve') && (
-        <CommentModal
-          title={dialog === 'submit' ? 'Submit this version' : 'Approve this version'}
-          confirm={dialog === 'submit' ? 'Submit' : 'Approve'}
-          max={500}
-          onClose={() => setDialog(null)}
-          onSend={(comment) => send(dialog, { versionId: newest.id, comment })}
-        />
-      )}
       {dialog === 'reject' && (
         <CommentModal
-          title="Send this version back"
-          confirm="Send back"
+          title="Reject this version"
+          confirm="Reject"
           required
           danger
           max={1000}

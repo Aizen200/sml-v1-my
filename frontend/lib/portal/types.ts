@@ -7,7 +7,7 @@ export const CONTENT_TYPES = ['PRODUCT', 'CROP', 'SOLUTION', 'INNOVATION', 'STOR
 /** what an admin can start: products are edited on their own page instead */
 export const NEW_CONTENT_TYPES = ['CROP', 'SOLUTION', 'INNOVATION', 'STORY', 'NEWS', 'PAGE'] as const
 export const BLOG_TYPES = ['STORY', 'NEWS'] as const
-/** these are approved before they can be published */
+/** these have technical details as well as text */
 const TECHNICAL_TYPES = ['PRODUCT', 'CROP', 'SOLUTION'] as const
 export const CONTENT_STATUSES = ['DRAFT', 'SUBMITTED', 'APPROVED', 'PUBLISHED', 'REJECTED'] as const
 export const DOCUMENT_TYPES = ['LABEL', 'SDS', 'DATA_SHEET', 'CERTIFICATION', 'MODEL_3D', 'IMAGE', 'PDF'] as const
@@ -17,7 +17,7 @@ export type ContentType = (typeof CONTENT_TYPES)[number]
 export type ContentStatus = (typeof CONTENT_STATUSES)[number]
 export type LeadStatus = (typeof LEAD_STATUSES)[number]
 
-export const needsApproval = (type: ContentType) => (TECHNICAL_TYPES as readonly string[]).includes(type)
+export const hasTechnicalDetails = (type: ContentType) => (TECHNICAL_TYPES as readonly string[]).includes(type)
 
 export interface Page<T> {
   items: T[]

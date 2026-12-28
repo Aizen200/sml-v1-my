@@ -94,7 +94,6 @@ API so that the sign-in cookie is first-party. What each route accepts is in
 | PATCH | `/users/:id/roles`, `/disable`, `/enable` | disabling ends every session at once |
 | GET | `/content`, `/content/:id` | list (`?status=&type=`), one with its versions |
 | POST, PATCH | `/content`, `/content/:id/versions`, `/content/:id/versions/:versionId` | create and edit, text and technical details alike |
-| POST | `/content/:id/submit`, `/approve` | crops and solutions have to be approved before they can be published |
 | PUT, DELETE | `/content/:id/documents/:documentId` | attach and detach a document |
 | POST | `/content/:id/publish`, `/schedule`, `/reject`, `/unpublish`, `/rollback` | see the workflow below |
 | GET, POST | `/documents` | list (`?type=`), add a file already uploaded with `/documents/presign` |
@@ -123,9 +122,10 @@ its web address and its prices depend on it. There is no delete; hide it with
 `isPublished: false`. While the API can't be reached, the website keeps showing
 the products it last loaded.
 
-**Workflow** (`src/lib/workflow.ts`). Blog posts and other content go
-`DRAFT → SUBMITTED → PUBLISHED`; crops and solutions have an `APPROVED` step
-before publishing. The blog manager writes and submits; only admins publish.
+**Workflow** (`src/lib/workflow.ts`). Content goes
+`DRAFT → SUBMITTED → PUBLISHED`, and is `APPROVED` while it waits for a scheduled
+time. The blog manager writes and submits; only admins publish. An admin can
+publish, schedule or send back a draft directly, without it being submitted.
 Either can be sent back as `REJECTED`. `status` is about the newest version, so an
 item can be a `DRAFT` while its older version is still live. A version that has
 been published can't be edited, only copied into a new one. Each item has one

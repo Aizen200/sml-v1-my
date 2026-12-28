@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { routing } from '@/i18n/routing'
 import { LOCALE_META } from '@/lib/i18n/config'
 import { api, useAction } from '@/lib/portal/api'
-import { BLOG_TYPES, needsApproval, NEW_CONTENT_TYPES, type Content, type ContentType } from '@/lib/portal/types'
+import { BLOG_TYPES, hasTechnicalDetails, NEW_CONTENT_TYPES, type Content, type ContentType } from '@/lib/portal/types'
 import ContentForm, { toBody, toDraft, type PortalApi } from './ContentForm'
 import { Alert, Button, Card, Field, INPUT, label, PageHead } from './ui'
 
@@ -34,7 +34,7 @@ export default function NewDraft({ portal, base }: { portal: PortalApi; base: st
     >
       <PageHead title={portal === '/blog' ? 'New post' : 'New draft'} />
       <Card>
-        <Field label="Type" hint={needsApproval(type) ? 'Add the technical details on the next page. This type has to be approved before it can be published.' : undefined}>
+        <Field label="Type" hint={hasTechnicalDetails(type) ? 'Add the technical details on the next page.' : undefined}>
           <select value={type} onChange={(e) => setType(e.target.value as ContentType)} className={INPUT}>
             {(portal === '/blog' ? BLOG_TYPES : NEW_CONTENT_TYPES).map((t) => (
               <option key={t} value={t}>

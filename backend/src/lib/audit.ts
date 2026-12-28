@@ -14,7 +14,6 @@ export type AuditAction =
   | 'content.edit_blog'
   | 'content.edit_admin'
   | 'content.submit'
-  | 'content.approve'
   | 'content.reject'
   | 'content.publish'
   | 'content.schedule'

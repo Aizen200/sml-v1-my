@@ -4,7 +4,6 @@ import { getContent, listContent } from '../../lib/content.js'
 import { attachDocument, detachDocument } from '../../lib/documents.js'
 import { parseRequest } from '../../lib/validate.js'
 import {
-  approve,
   createDraft,
   createVersion,
   editAsAdmin,
@@ -12,7 +11,6 @@ import {
   rejectAsAdmin,
   rollback,
   schedule,
-  submit,
   unpublish,
 } from '../../lib/workflow.js'
 import { actorOf } from '../../middleware/requireStaff.js'
@@ -26,7 +24,6 @@ import {
   rejectContentSchema,
   rollbackContentSchema,
   scheduleContentSchema,
-  submitContentSchema,
   updateAdminVersionSchema,
 } from '../../schemas/index.js'
 
@@ -55,19 +52,6 @@ contentRouter.post('/:id/versions', async (req, res) => {
   const { params, body } = parseRequest(createVersionSchema, req)
   await createVersion(actorOf(req), params.id, body)
   res.status(201).json({ content: await getContent(params.id) })
-})
-
-contentRouter.post('/:id/submit', async (req, res) => {
-  const { params, body } = parseRequest(submitContentSchema, req)
-  await submit(actorOf(req), params.id, body.versionId, body.comment)
-  res.json({ content: await getContent(params.id) })
-})
-
-contentRouter.post('/:id/approve', async (req, res) => {
-  // names the version and may carry a comment, just as submitting does
-  const { params, body } = parseRequest(submitContentSchema, req)
-  await approve(actorOf(req), params.id, body.versionId, body.comment)
-  res.json({ content: await getContent(params.id) })
 })
 
 contentRouter.put('/:id/documents/:documentId', async (req, res) => {

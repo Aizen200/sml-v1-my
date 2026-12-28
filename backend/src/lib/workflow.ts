@@ -15,14 +15,14 @@ import { notifyRole, notifyUser } from './notify.js'
 /**
  * How content moves from draft to live:
  *
- *   PRODUCT, CROP, SOLUTION   DRAFT → SUBMITTED → APPROVED → PUBLISHED
- *   everything else           DRAFT → SUBMITTED → PUBLISHED
+ *   DRAFT → SUBMITTED → PUBLISHED, or APPROVED while it waits for its scheduled time
  *
- * The blog manager writes and submits STORY and NEWS; admins do everything
- * else, step by step, so the reviews and the audit trail are always complete.
+ * The blog manager writes STORY and NEWS and submits them. An admin can publish,
+ * schedule or send back any version that isn't live, submitted or not; the
+ * decision is recorded as an approval either way.
  * The website's products are not content: they are edited in src/routes/products.ts,
  * and PRODUCT is only here for items made before that.
- * Either kind can be sent back as REJECTED, edited and submitted again.
+ * One that is sent back is REJECTED until it is edited and submitted again.
  *
  * `status` follows the newest version. What visitors see is `publishedVersionId`,
  * so a live item keeps its live text while the next version is worked on.
@@ -33,16 +33,12 @@ import { notifyRole, notifyUser } from './notify.js'
 type Tx = Prisma.TransactionClient
 type Json = Prisma.InputJsonObject
 
-/** the types that carry technical claims, so they are approved before they can be published */
+/** the types that have technical details */
 const TECHNICAL_TYPES: readonly ContentType[] = ['PRODUCT', 'CROP', 'SOLUTION']
-const needsApproval = (type: ContentType) => TECHNICAL_TYPES.includes(type)
 
-/** the status an item must have before an admin can put it live */
-const readyStatus = (type: ContentType): ContentStatus => (needsApproval(type) ? 'APPROVED' : 'SUBMITTED')
-
-/** Only the types that need approval have technical fields; on the others nobody would check them. */
+/** Refuses technical details on the types that have none. */
 function checkFields(type: ContentType, payload: object) {
-  if (needsApproval(type)) return
+  if (TECHNICAL_TYPES.includes(type)) return
   const technical = Object.keys(payload).filter((key) => key in technicalPayloadSchema.shape)
   if (technical.length === 0) return
   const message = 'Only products, crops and solutions have technical details'
@@ -231,50 +227,34 @@ export async function editAsAdmin(
   })
 }
 
-/** Settles the text of a version that carries technical claims, so that it can be published. */
-export async function approve(actor: Actor, id: string, versionId: string, comment?: string): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const item = await lockItem(tx, id)
-    const version = await currentVersion(tx, item, versionId)
-    if (item.status !== 'SUBMITTED' || !needsApproval(item.type)) {
-      throw new HttpError(409, 'This version is not waiting for approval')
-    }
-    await tx.approvalRequest.updateMany({
-      where: { contentVersionId: versionId, status: 'PENDING' },
-      data: { status: 'APPROVED', reviewerId: actor.id, comment: comment ?? null, decidedAt: new Date() },
-    })
-    await tx.contentItem.update({ where: { id }, data: { status: 'APPROVED' } })
-    await audit(tx, actor, 'content.approve', target(id), {
-      old: { status: item.status },
-      new: { status: 'APPROVED', version: version.versionNumber, ...(comment && { comment }) },
-    })
-    const message = `“${version.title}”${comment ? `: ${comment}` : ' was approved.'}`
-    await notifyRole(tx, 'ADMIN', actor.id, { title: 'Ready to publish', message, contentVersionId: versionId })
-  })
-}
-
 /** The version, once it is certain that it may go live. */
 async function readyVersion(tx: Tx, item: ContentItem, versionId: string): Promise<ContentVersion> {
   const version = await currentVersion(tx, item, versionId)
-  if (item.status !== readyStatus(item.type)) {
-    throw new HttpError(
-      409,
-      needsApproval(item.type)
-        ? 'This version has to be approved before it can be published'
-        : 'This version has to be submitted before it can be published',
-    )
-  }
+  if (item.status === 'PUBLISHED') throw new HttpError(409, 'This version is already published')
   return version
+}
+
+/** Records the admin's yes: on the request that is waiting, or on a new one when nobody submitted it. */
+async function recordApproval(tx: Tx, actor: Actor, versionId: string) {
+  const decided = { status: 'APPROVED', reviewerId: actor.id, comment: null, decidedAt: new Date() } as const
+  const { count } = await tx.approvalRequest.updateMany({
+    where: { contentVersionId: versionId, status: 'PENDING' },
+    data: decided,
+  })
+  if (count > 0) return
+  const latest = await tx.approvalRequest.findFirst({
+    where: { contentVersionId: versionId },
+    orderBy: { createdAt: 'desc' },
+  })
+  if (latest?.status !== 'APPROVED') {
+    await tx.approvalRequest.create({ data: { ...decided, contentVersionId: versionId, requiredRole: 'ADMIN' } })
+  }
 }
 
 async function makeLive(tx: Tx, actor: Actor, item: ContentItem, version: ContentVersion, scheduled: boolean) {
   const now = new Date()
   await tx.contentVersion.update({ where: { id: version.id }, data: { publishedAt: now } })
-  // for the types without an approval step, publishing is the approval
-  await tx.approvalRequest.updateMany({
-    where: { contentVersionId: version.id, status: 'PENDING' },
-    data: { status: 'APPROVED', reviewerId: actor.id, comment: null, decidedAt: now },
-  })
+  await recordApproval(tx, actor, version.id)
   await tx.contentItem.update({
     where: { id: item.id },
     data: { status: 'PUBLISHED', publishedVersionId: version.id, ...NO_SCHEDULE },
@@ -307,23 +287,26 @@ export async function schedule(actor: Actor, id: string, versionId: string, at: 
     const version = await readyVersion(tx, item, versionId)
     await tx.contentItem.update({
       where: { id },
-      data: { scheduledPublishAt: at, scheduledVersionId: versionId, scheduledById: actor.id },
+      // approved text is locked, so what was scheduled is what goes live
+      data: { status: 'APPROVED', scheduledPublishAt: at, scheduledVersionId: versionId, scheduledById: actor.id },
     })
+    await recordApproval(tx, actor, versionId)
     await audit(tx, actor, 'content.schedule', target(id), {
-      old: { scheduledPublishAt: item.scheduledPublishAt?.toISOString() ?? null },
-      new: { scheduledPublishAt: at.toISOString(), version: version.versionNumber },
+      old: { status: item.status, scheduledPublishAt: item.scheduledPublishAt?.toISOString() ?? null },
+      new: { status: 'APPROVED', scheduledPublishAt: at.toISOString(), version: version.versionNumber },
     })
   })
 }
 
-/** Sends a version that is waiting for approval, or to be published, back to its author. */
+/** Sends a version that isn't live back to its author, whether or not they had submitted it. */
 export async function rejectAsAdmin(actor: Actor, id: string, comment: string): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const item = await lockItem(tx, id)
-    if (item.status !== 'SUBMITTED' && item.status !== 'APPROVED') {
-      throw new HttpError(409, 'Only a submitted or approved version can be sent back')
-    }
     const version = await newestVersion(tx, item)
+    if (item.status === 'REJECTED') throw new HttpError(409, 'This version has already been sent back')
+    if (item.status === 'PUBLISHED' || (item.status === 'DRAFT' && version.publishedAt)) {
+      throw new HttpError(409, 'A version that has been published cannot be sent back')
+    }
     const decided = { status: 'REJECTED', reviewerId: actor.id, comment, decidedAt: new Date() } as const
     const { count } = await tx.approvalRequest.updateMany({
       where: { contentVersionId: version.id, status: 'PENDING' },
