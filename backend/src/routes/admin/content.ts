@@ -4,7 +4,7 @@ import { getContent, listContent } from '../../lib/content.js'
 import { attachDocument, detachDocument } from '../../lib/documents.js'
 import { parseRequest } from '../../lib/validate.js'
 import {
-  approveAsAdmin,
+  approve,
   createDraft,
   createVersion,
   editAsAdmin,
@@ -66,7 +66,7 @@ contentRouter.post('/:id/submit', async (req, res) => {
 contentRouter.post('/:id/approve', async (req, res) => {
   // names the version and may carry a comment, just as submitting does
   const { params, body } = parseRequest(submitContentSchema, req)
-  await approveAsAdmin(actorOf(req), params.id, body.versionId, body.comment)
+  await approve(actorOf(req), params.id, body.versionId, body.comment)
   res.json({ content: await getContent(params.id) })
 })
 

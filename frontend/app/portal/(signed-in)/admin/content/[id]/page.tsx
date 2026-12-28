@@ -3,14 +3,15 @@
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
-import AgronomyForm, { toAgronomyDraft, toAgronomyPayload } from '@/components/portal/AgronomyForm'
+import TechnicalForm, { toTechnicalDraft, toTechnicalPayload } from '@/components/portal/TechnicalForm'
 import CommentModal from '@/components/portal/CommentModal'
 import ContentDocuments from '@/components/portal/ContentDocuments'
-import MarketingForm, { toBody, toDraft } from '@/components/portal/MarketingForm'
+import ContentForm, { toBody, toDraft } from '@/components/portal/ContentForm'
 import { Alert, Badge, Button, Card, Field, INPUT, label, Modal, PageHead } from '@/components/portal/ui'
+import ViewPost from '@/components/portal/ViewPost'
 import { Fields, History } from '@/components/portal/VersionView'
 import { api, useAction, useApi } from '@/lib/portal/api'
-import { needsAgronomy, type Content } from '@/lib/portal/types'
+import { needsApproval, type Content } from '@/lib/portal/types'
 
 function ScheduleModal({ onSend, onClose }: { onSend: (iso: string) => Promise<unknown>; onClose: () => void }) {
   const [when, setWhen] = useState('')
@@ -41,10 +42,10 @@ function ScheduleModal({ onSend, onClose }: { onSend: (iso: string) => Promise<u
 /** Both halves of the newest version in one form. */
 function Editor({ content, onSaved, onChanged }: { content: Content; onSaved: () => void; onChanged: (unsaved: boolean) => void }) {
   const newest = content.versions[0]
-  const technical = needsAgronomy(content.type)
+  const hasTechnical = needsApproval(content.type)
   const [saved, setSaved] = useState(() => ({
-    marketing: toDraft(newest.title, newest.payload),
-    agronomy: toAgronomyDraft(newest.payload),
+    text: toDraft(newest.title, newest.payload),
+    technical: toTechnicalDraft(newest.payload),
   }))
   const [draft, setDraft] = useState(saved)
   const { busy, error, run } = useAction()
@@ -52,10 +53,10 @@ function Editor({ content, onSaved, onChanged }: { content: Content; onSaved: ()
   useEffect(() => onChanged(changed), [changed, onChanged])
 
   const save = async () => {
-    const { title, payload } = toBody(draft.marketing)
+    const { title, payload } = toBody(draft.text)
     await api(`/admin/content/${content.id}/versions/${newest.id}`, {
       method: 'PATCH',
-      body: { title, payload: technical ? { ...payload, ...toAgronomyPayload(draft.agronomy) } : payload },
+      body: { title, payload: hasTechnical ? { ...payload, ...toTechnicalPayload(draft.technical) } : payload },
     })
     setSaved(draft)
     onSaved()
@@ -69,18 +70,18 @@ function Editor({ content, onSaved, onChanged }: { content: Content; onSaved: ()
       }}
     >
       <Card title={`Edit version ${newest.versionNumber} (${newest.languageCode})`}>
-        <MarketingForm
+        <ContentForm
           portal="/admin"
-          draft={draft.marketing}
-          onChange={(update) => setDraft((previous) => ({ ...previous, marketing: update(previous.marketing) }))}
+          draft={draft.text}
+          onChange={(update) => setDraft((previous) => ({ ...previous, text: update(previous.text) }))}
           errors={error?.fields}
         />
-        {technical && (
+        {hasTechnical && (
           <>
             <h2 className="mb-4 mt-6 text-base font-bold">Technical details</h2>
-            <AgronomyForm
-              draft={draft.agronomy}
-              onChange={(agronomy) => setDraft((previous) => ({ ...previous, agronomy }))}
+            <TechnicalForm
+              draft={draft.technical}
+              onChange={(technical) => setDraft((previous) => ({ ...previous, technical }))}
               errors={error?.fields}
             />
           </>
@@ -108,7 +109,7 @@ export default function AdminContentItemPage() {
   if (!data) return error ? <Alert>{error}</Alert> : <p>Loading…</p>
   const { content } = data
   const newest = content.versions[0]
-  const ready = content.status === (needsAgronomy(content.type) ? 'AGRONOMY_APPROVED' : 'SUBMITTED')
+  const ready = content.status === (needsApproval(content.type) ? 'APPROVED' : 'SUBMITTED')
 
   const open = content.status === 'DRAFT' || content.status === 'REJECTED'
   const submitted = content.status === 'SUBMITTED'
@@ -128,6 +129,7 @@ export default function AdminContentItemPage() {
   return (
     <>
       <PageHead title={newest.title} note={`${label(content.type)} · /${content.slug}`}>
+        <ViewPost content={content} />
         {(content.status === 'PUBLISHED' || (open && newest.publishedAt)) && (
           <Button disabled={busy} onClick={() => void run(() => send('versions', {}))}>
             Create a new version
@@ -171,20 +173,20 @@ export default function AdminContentItemPage() {
       <Alert>{failed?.message}</Alert>
       <p className="mb-5 text-sm">
         <Badge value={content.status} />{' '}
-        {open && 'Submit it when it is ready, then it can be ' + (needsAgronomy(content.type) ? 'approved and published.' : 'published.')}
-        {awaitingApproval && 'Agronomy or an admin has to approve it before it can be published.'}
-        {content.status === 'AGRONOMY_APPROVED' && 'Approved text is locked. Send it back to change it.'}
+        {open && 'Submit it when it is ready, then it can be ' + (needsApproval(content.type) ? 'approved and published.' : 'published.')}
+        {awaitingApproval && 'It has to be approved before it can be published.'}
+        {content.status === 'APPROVED' && 'Approved text is locked. Send it back to change it.'}
       </p>
       {editable ? (
         <Editor key={newest.id} content={content} onSaved={reload} onChanged={setUnsaved} />
       ) : (
         <>
-          <Card title={`Marketing text, version ${newest.versionNumber}`}>
-            <Fields version={newest} side="marketing" />
+          <Card title={`Text, version ${newest.versionNumber}`}>
+            <Fields version={newest} side="text" />
           </Card>
-          {needsAgronomy(content.type) && (
+          {needsApproval(content.type) && (
             <Card title={`Technical details, version ${newest.versionNumber}`}>
-              <Fields version={newest} side="agronomy" />
+              <Fields version={newest} side="technical" />
             </Card>
           )}
         </>

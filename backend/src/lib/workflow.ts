@@ -9,17 +9,19 @@ import {
 import { audit, type Actor } from './audit.js'
 import { getCatalog } from './catalog.js'
 import { HttpError } from './errors.js'
-import { agronomyPayloadSchema } from '../schemas/index.js'
+import { technicalPayloadSchema } from '../schemas/index.js'
 import { notifyRole, notifyUser } from './notify.js'
 
 /**
  * How content moves from draft to live:
  *
- *   PRODUCT, CROP, SOLUTION   DRAFT → SUBMITTED → AGRONOMY_APPROVED → PUBLISHED
+ *   PRODUCT, CROP, SOLUTION   DRAFT → SUBMITTED → APPROVED → PUBLISHED
  *   everything else           DRAFT → SUBMITTED → PUBLISHED
  *
- * Admins can do every step themselves, including agronomy's approval, but the
- * steps still happen, so the reviews and the audit trail are always complete.
+ * The blog manager writes and submits STORY and NEWS; admins do everything
+ * else, step by step, so the reviews and the audit trail are always complete.
+ * The website's products are not content: they are edited in src/routes/products.ts,
+ * and PRODUCT is only here for items made before that.
  * Either kind can be sent back as REJECTED, edited and submitted again.
  *
  * `status` follows the newest version. What visitors see is `publishedVersionId`,
@@ -31,16 +33,17 @@ import { notifyRole, notifyUser } from './notify.js'
 type Tx = Prisma.TransactionClient
 type Json = Prisma.InputJsonObject
 
-const AGRONOMY_TYPES: readonly ContentType[] = ['PRODUCT', 'CROP', 'SOLUTION']
-export const needsAgronomy = (type: ContentType) => AGRONOMY_TYPES.includes(type)
+/** the types that carry technical claims, so they are approved before they can be published */
+const TECHNICAL_TYPES: readonly ContentType[] = ['PRODUCT', 'CROP', 'SOLUTION']
+const needsApproval = (type: ContentType) => TECHNICAL_TYPES.includes(type)
 
 /** the status an item must have before an admin can put it live */
-const readyStatus = (type: ContentType): ContentStatus => (needsAgronomy(type) ? 'AGRONOMY_APPROVED' : 'SUBMITTED')
+const readyStatus = (type: ContentType): ContentStatus => (needsApproval(type) ? 'APPROVED' : 'SUBMITTED')
 
-/** Only the types agronomy reviews have technical fields; on the others nobody would check them. */
+/** Only the types that need approval have technical fields; on the others nobody would check them. */
 function checkFields(type: ContentType, payload: object) {
-  if (needsAgronomy(type)) return
-  const technical = Object.keys(payload).filter((key) => key in agronomyPayloadSchema.shape)
+  if (needsApproval(type)) return
+  const technical = Object.keys(payload).filter((key) => key in technicalPayloadSchema.shape)
   if (technical.length === 0) return
   const message = 'Only products, crops and solutions have technical details'
   throw new HttpError(400, message, { fieldErrors: Object.fromEntries(technical.map((key) => [key, [message]])) })
@@ -83,7 +86,7 @@ async function checkLanguage(code: string) {
   }
 }
 
-// ---------- marketing (and admins) ----------
+// ---------- blog manager and admins ----------
 
 export async function createDraft(
   actor: Actor,
@@ -122,7 +125,7 @@ export async function createVersion(
   if (options.languageCode) await checkLanguage(options.languageCode)
   await prisma.$transaction(async (tx) => {
     const item = await lockItem(tx, id)
-    if (item.status === 'SUBMITTED' || item.status === 'AGRONOMY_APPROVED') {
+    if (item.status === 'SUBMITTED' || item.status === 'APPROVED') {
       throw new HttpError(409, 'The newest version is still being reviewed')
     }
     const newest = await newestVersion(tx, item)
@@ -144,14 +147,11 @@ export async function createVersion(
   })
 }
 
-/**
- * Lays one role's fields over the version's payload. The caller's schema has
- * already refused any field that isn't theirs, and the other role's stay put.
- */
+/** Lays the fields given over the version's payload; the others stay put. */
 async function editVersion(
   tx: Tx,
   actor: Actor,
-  action: 'content.edit_marketing' | 'content.edit_agronomy' | 'content.edit_admin',
+  action: 'content.edit_blog' | 'content.edit_admin',
   item: ContentItem,
   versionId: string,
   edit: { title?: string; payload: object },
@@ -175,7 +175,7 @@ async function editVersion(
   })
 }
 
-export async function editMarketing(
+export async function editBlog(
   actor: Actor,
   id: string,
   versionId: string,
@@ -186,7 +186,7 @@ export async function editMarketing(
     if (item.status !== 'DRAFT' && item.status !== 'REJECTED') {
       throw new HttpError(409, 'Only a draft or rejected version can be edited')
     }
-    await editVersion(tx, actor, 'content.edit_marketing', item, versionId, edit)
+    await editVersion(tx, actor, 'content.edit_blog', item, versionId, edit)
   })
 }
 
@@ -197,7 +197,7 @@ export async function submit(actor: Actor, id: string, versionId: string, commen
       throw new HttpError(409, 'Only a draft or rejected version can be submitted')
     }
     const version = await currentVersion(tx, item, versionId)
-    const requiredRole = needsAgronomy(item.type) ? 'AGRONOMY' : 'ADMIN'
+    const requiredRole = 'ADMIN'
     await tx.approvalRequest.create({ data: { contentVersionId: versionId, requiredRole, comment } })
     await tx.contentItem.update({ where: { id }, data: { status: 'SUBMITTED' } })
     await audit(tx, actor, 'content.submit', target(id), {
@@ -208,68 +208,6 @@ export async function submit(actor: Actor, id: string, versionId: string, commen
       title: 'Waiting for your review',
       message: `“${version.title}” was submitted${comment ? `: ${comment}` : '.'}`,
       contentVersionId: versionId,
-    })
-  })
-}
-
-// ---------- agronomy ----------
-
-export async function editAgronomy(actor: Actor, id: string, versionId: string, payload: object): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const item = await lockItem(tx, id)
-    if (!needsAgronomy(item.type)) throw new HttpError(403, 'Agronomy only edits products, crops and solutions')
-    // once approved the text is settled, or something nobody approved could go live
-    if (!['DRAFT', 'REJECTED', 'SUBMITTED'].includes(item.status)) {
-      throw new HttpError(409, 'An approved or published version cannot be edited')
-    }
-    await editVersion(tx, actor, 'content.edit_agronomy', item, versionId, { payload })
-  })
-}
-
-export async function decide(
-  actor: Actor,
-  approvalId: string,
-  decision: 'APPROVED' | 'REJECTED',
-  comment?: string,
-  by: 'agronomy' | 'an admin' = 'agronomy',
-): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const found = await tx.approvalRequest.findFirst({
-      where: { id: approvalId, requiredRole: 'AGRONOMY' },
-      select: { contentVersion: { select: { contentItemId: true } } },
-    })
-    if (!found) throw new HttpError(404, 'Approval request not found')
-    const item = await lockItem(tx, found.contentVersion.contentItemId)
-    // read again now that nobody else can be deciding it
-    const request = await tx.approvalRequest.findUniqueOrThrow({
-      where: { id: approvalId },
-      include: { contentVersion: true },
-    })
-    if (request.status !== 'PENDING' || item.status !== 'SUBMITTED') {
-      throw new HttpError(409, 'This request has already been decided')
-    }
-    const version = request.contentVersion
-    const status = decision === 'APPROVED' ? 'AGRONOMY_APPROVED' : 'REJECTED'
-    await tx.approvalRequest.update({
-      where: { id: approvalId },
-      data: { status: decision, reviewerId: actor.id, comment: comment ?? null, decidedAt: new Date() },
-    })
-    await tx.contentItem.update({ where: { id: item.id }, data: { status } })
-    await audit(tx, actor, decision === 'APPROVED' ? 'content.approve' : 'content.reject', target(item.id), {
-      old: { status: item.status },
-      new: { status, version: version.versionNumber, ...(comment && { comment }) },
-    })
-    if (decision === 'APPROVED') {
-      await notifyRole(tx, 'ADMIN', actor.id, {
-        title: 'Ready to publish',
-        message: `“${version.title}” was approved by ${by}.`,
-        contentVersionId: version.id,
-      })
-    }
-    await notifyUser(tx, version.createdById, actor.id, {
-      title: decision === 'APPROVED' ? `Approved by ${by}` : `Sent back by ${by}`,
-      message: `“${version.title}”${comment ? `: ${comment}` : ' was approved.'}`,
-      contentVersionId: version.id,
     })
   })
 }
@@ -286,21 +224,33 @@ export async function editAsAdmin(
   await prisma.$transaction(async (tx) => {
     const item = await lockItem(tx, id)
     checkFields(item.type, edit.payload)
-    if (item.status === 'AGRONOMY_APPROVED') {
+    if (item.status === 'APPROVED') {
       throw new HttpError(409, 'This version is approved. Send it back first to change it.')
     }
     await editVersion(tx, actor, 'content.edit_admin', item, versionId, edit)
   })
 }
 
-/** Gives the approval that agronomy would otherwise give. */
-export async function approveAsAdmin(actor: Actor, id: string, versionId: string, comment?: string): Promise<void> {
-  const request = await prisma.approvalRequest.findFirst({
-    where: { status: 'PENDING', requiredRole: 'AGRONOMY', contentVersion: { id: versionId, contentItemId: id } },
-    select: { id: true },
+/** Settles the text of a version that carries technical claims, so that it can be published. */
+export async function approve(actor: Actor, id: string, versionId: string, comment?: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const item = await lockItem(tx, id)
+    const version = await currentVersion(tx, item, versionId)
+    if (item.status !== 'SUBMITTED' || !needsApproval(item.type)) {
+      throw new HttpError(409, 'This version is not waiting for approval')
+    }
+    await tx.approvalRequest.updateMany({
+      where: { contentVersionId: versionId, status: 'PENDING' },
+      data: { status: 'APPROVED', reviewerId: actor.id, comment: comment ?? null, decidedAt: new Date() },
+    })
+    await tx.contentItem.update({ where: { id }, data: { status: 'APPROVED' } })
+    await audit(tx, actor, 'content.approve', target(id), {
+      old: { status: item.status },
+      new: { status: 'APPROVED', version: version.versionNumber, ...(comment && { comment }) },
+    })
+    const message = `“${version.title}”${comment ? `: ${comment}` : ' was approved.'}`
+    await notifyRole(tx, 'ADMIN', actor.id, { title: 'Ready to publish', message, contentVersionId: versionId })
   })
-  if (!request) throw new HttpError(409, 'This version is not waiting for approval')
-  await decide(actor, request.id, 'APPROVED', comment, 'an admin')
 }
 
 /** The version, once it is certain that it may go live. */
@@ -309,8 +259,8 @@ async function readyVersion(tx: Tx, item: ContentItem, versionId: string): Promi
   if (item.status !== readyStatus(item.type)) {
     throw new HttpError(
       409,
-      needsAgronomy(item.type)
-        ? 'Agronomy has to approve this version before it can be published'
+      needsApproval(item.type)
+        ? 'This version has to be approved before it can be published'
         : 'This version has to be submitted before it can be published',
     )
   }
@@ -320,7 +270,7 @@ async function readyVersion(tx: Tx, item: ContentItem, versionId: string): Promi
 async function makeLive(tx: Tx, actor: Actor, item: ContentItem, version: ContentVersion, scheduled: boolean) {
   const now = new Date()
   await tx.contentVersion.update({ where: { id: version.id }, data: { publishedAt: now } })
-  // for the types agronomy doesn't review, publishing is the approval
+  // for the types without an approval step, publishing is the approval
   await tx.approvalRequest.updateMany({
     where: { contentVersionId: version.id, status: 'PENDING' },
     data: { status: 'APPROVED', reviewerId: actor.id, comment: null, decidedAt: now },
@@ -370,7 +320,7 @@ export async function schedule(actor: Actor, id: string, versionId: string, at: 
 export async function rejectAsAdmin(actor: Actor, id: string, comment: string): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const item = await lockItem(tx, id)
-    if (item.status !== 'SUBMITTED' && item.status !== 'AGRONOMY_APPROVED') {
+    if (item.status !== 'SUBMITTED' && item.status !== 'APPROVED') {
       throw new HttpError(409, 'Only a submitted or approved version can be sent back')
     }
     const version = await newestVersion(tx, item)
@@ -379,7 +329,7 @@ export async function rejectAsAdmin(actor: Actor, id: string, comment: string): 
       where: { contentVersionId: version.id, status: 'PENDING' },
       data: decided,
     })
-    // agronomy's approval stays on record; this is the admin's own decision
+    // an earlier approval stays on record beside this decision
     if (count === 0) {
       await tx.approvalRequest.create({ data: { ...decided, contentVersionId: version.id, requiredRole: 'ADMIN' } })
     }
@@ -402,7 +352,7 @@ export async function rejectAsAdmin(actor: Actor, id: string, comment: string): 
  */
 async function statusAfter(tx: Tx, item: ContentItem, live: boolean): Promise<ContentStatus> {
   const inProgress =
-    ['SUBMITTED', 'AGRONOMY_APPROVED', 'REJECTED'].includes(item.status) || !(await newestVersion(tx, item)).publishedAt
+    ['SUBMITTED', 'APPROVED', 'REJECTED'].includes(item.status) || !(await newestVersion(tx, item)).publishedAt
   if (inProgress) return item.status
   return live ? 'PUBLISHED' : 'DRAFT'
 }

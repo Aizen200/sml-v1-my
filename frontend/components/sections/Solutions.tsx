@@ -5,8 +5,8 @@ import { useState, useSyncExternalStore } from 'react'
 import {
   PRODUCT_FAMILIES,
   familyCount,
-  productSlug,
   productsIn,
+  type Product,
   type ProductSub,
 } from '@/data/products'
 import { ArrowRight, ChevronDown, Mail } from '@/components/ui/icons'
@@ -27,7 +27,7 @@ const subscribeToHash = (onChange: () => void) => {
 const getHash = () => window.location.hash.slice(1)
 const getServerHash = () => ''
 
-export default function Solutions() {
+export default function Solutions({ products: all }: { products: Product[] }) {
   const { open: openEnquiry } = useEnquiry()
   const locale = useLocale()
   const t = useTranslations('solutions')
@@ -51,7 +51,7 @@ export default function Solutions() {
   const [paged, setPaged] = useState<{ sub: string; count: number } | null>(null)
   const visibleCount = paged?.sub === sub.id ? paged.count : PAGE_SIZE
 
-  const products = productsIn(sub.cat)
+  const products = productsIn(all, sub.cat)
   const displayProducts = products.slice(0, visibleCount)
   const hasMore = products.length > visibleCount
 
@@ -92,7 +92,7 @@ export default function Solutions() {
         <nav className="flex overflow-x-auto md:flex-wrap md:justify-center gap-2 pb-4 mb-9 md:mb-11 scrollbar-none snap-x snap-mandatory">
           {PRODUCT_FAMILIES.map((item) => {
             const isActive = family.id === item.id
-            const count = familyCount(item)
+            const count = familyCount(all, item)
             return (
               <button
                 key={item.id}
@@ -139,7 +139,7 @@ export default function Solutions() {
               <div className="p-2">
                 {family.subs.map((item) => {
                   const isActive = sub.id === item.id
-                  const count = productsIn(item.cat).length
+                  const count = productsIn(all, item.cat).length
                   return (
                     <button
                       key={item.id}
@@ -207,15 +207,14 @@ export default function Solutions() {
                     actions on the right, so more of the range fits on screen */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3.5">
                   {displayProducts.map((product) => {
-                    const slug = productSlug(product.name)
-                    const category = tCategory(product.cat)
+                    const category = tCategory(sub.cat ?? product.cats[0])
 
                     return (
                       /* the whole card opens the spec sheet — the "View spec" link
                          below stretches over it, so the card stays one anchor and
                          only the Enquire button is lifted back above the overlay */
                       <article
-                        key={product.name}
+                        key={product.slug}
                         className="relative cursor-pointer flex gap-3.5 p-3 bg-[#f7f5ef] border border-[#193174]/8 rounded-2xl shadow-[0_2px_10px_rgba(25,49,116,0.02)] hover:border-[#43791f]/35 hover:shadow-[0_12px_28px_rgba(25,49,116,0.07)] transition-all duration-300 ease-out group has-[a:focus-visible]:border-[#43791f]/45 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-[#43791f]/30"
                       >
                         {/* most pack shots are photographed on white, so the well
@@ -248,7 +247,7 @@ export default function Solutions() {
 
                           <div className="mt-auto pt-3.5 flex items-center gap-3">
                             <a
-                              href={getPathname({ href: `/product/${slug}`, locale })}
+                              href={getPathname({ href: `/product/${product.slug}`, locale })}
                               aria-label={t('viewSpecLabel', { name: product.name })}
                               className="inline-flex items-center gap-1 text-[0.8rem] font-bold text-[#193174]/75 group-hover:text-[#193174] transition-colors focus-visible:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-2xl"
                             >

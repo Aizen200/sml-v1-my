@@ -15,7 +15,7 @@ import { DEFAULT_MARKETS, type Market } from './markets'
 const REVALIDATE = 60
 const TIMEOUT_MS = 3000
 
-async function getJson<T>(path: string, tag: string): Promise<T | null> {
+export async function getJson<T>(path: string, tag: string): Promise<T | null> {
   try {
     const res = await fetch(`${API_URL}${path}`, {
       next: { revalidate: REVALIDATE, tags: [tag] },
@@ -25,6 +25,17 @@ async function getJson<T>(path: string, tag: string): Promise<T | null> {
     return (await res.json()) as T
   } catch {
     return null
+  }
+}
+
+/**
+ * For data staff edit in the portal. Once the site is live, an error makes Next
+ * keep serving the page it already has; a fallback there would undo everyone's
+ * edits whenever the backend is slow. Does nothing during a build or in development.
+ */
+export function keepPageIfLive(what: string) {
+  if (process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build') {
+    throw new Error(`${what} could not be loaded from the backend`)
   }
 }
 

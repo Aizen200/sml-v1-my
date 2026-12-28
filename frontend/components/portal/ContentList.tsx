@@ -7,7 +7,7 @@ import { query, useApi } from '@/lib/portal/api'
 import { CONTENT_STATUSES, type ContentRow, type Page } from '@/lib/portal/types'
 import { Badge, dateTime, Filter, label, Pager, Table } from './ui'
 
-/** The filterable list of content, the same in all three portals. */
+/** The filterable list of content, the same for admins and the blog. */
 export default function ContentList({ api, base, types }: { api: string; base: string; types: readonly string[] }) {
   const [filters, setFilters] = useState({ type: '', status: '', page: 1 })
   const { data, error, loading } = useApi<Page<ContentRow>>(`${api}${query(filters)}`)

@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { hasLocale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
-import { PRODUCTS, productSlug, type Product } from '@/data/products'
-import { PRODUCT_DETAILS } from '@/data/product-details'
 import { ArrowLeft, ArrowRight, Download, Droplet, Mail, WhatsApp } from '@/components/ui/icons'
 import ProductBenefits from '@/components/ui/ProductBenefits'
 import RegionalPrice from '@/components/i18n/RegionalPrice'
@@ -12,33 +11,34 @@ import { BROCHURE_URL, CONTACT } from '@/data/site'
 import { getPathname, Link } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
 import { alternates } from '@/lib/i18n/metadata'
+import { getProducts } from '@/lib/products'
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>
 }
 
-const findProduct = (slug: string) => PRODUCTS.find((p) => productSlug(p.name) === slug)
+const findProduct = async (slug: string) => (await getProducts()).find((p) => p.slug === slug)
 
-// the layout supplies `locale`, so each product is built once per language
+// the layout supplies `locale`, so each product is built once per language;
+// one added later is built when somebody first opens it
 export async function generateStaticParams() {
-  return PRODUCTS.map((product) => ({ slug: productSlug(product.name) }))
+  return (await getProducts()).map(({ slug }) => ({ slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
   if (!hasLocale(routing.locales, locale)) return {}
   const t = await getTranslations({ locale })
-  const product = findProduct(slug)
+  const product = await findProduct(slug)
   if (!product) return { title: t('meta.productNotFoundTitle') }
 
-  const detail = PRODUCT_DETAILS[product.name]
-  const category = t(`categories.${product.cat}`)
+  const category = t(`categories.${product.cats[0]}`)
   return {
     title: t('meta.productTitle', { name: product.name, category }),
-    description: detail?.composition
+    description: product.composition
       ? t('meta.productDescriptionWithComposition', {
           name: product.name,
-          composition: detail.composition,
+          composition: product.composition,
           category,
         })
       : t('meta.productDescription', { name: product.name, category: category.toLowerCase() }),
@@ -65,36 +65,27 @@ export default async function ProductDetailPage({ params }: Props) {
   setRequestLocale(locale)
   const t = await getTranslations('product')
   const tCategory = await getTranslations('categories')
-  const product = findProduct(slug)
+  const product = await findProduct(slug)
 
-  if (!product) {
-    return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center bg-[#f7f5ef] py-24">
-        <h1 className="text-2xl font-bold text-[#193174] mb-4">{t('notFound')}</h1>
-        <a href={getPathname({ href: '/products', locale })} className="inline-flex items-center gap-2 text-sm font-bold text-[#43791f]">
-          <ArrowLeft size={16} /> {t('backToTheCatalogue')}
-        </a>
-      </div>
-    )
-  }
+  if (!product) notFound()
 
-  const detail = PRODUCT_DETAILS[product.name]
-  const category = tCategory(product.cat)
-  const related = PRODUCTS.filter((p) => p.cat === product.cat && p.name !== product.name).slice(0, 4)
+  const cat = product.cats[0]
+  const category = tCategory(cat)
+  const related = (await getProducts()).filter((p) => p.cats.includes(cat) && p.slug !== slug).slice(0, 4)
 
   const specs: { label: string; value: string }[] = [
     { label: t('spec.name'), value: product.name },
     { label: t('spec.category'), value: category },
-    ...(detail?.composition ? [{ label: t('spec.composition'), value: detail.composition }] : []),
-    ...(detail?.packs ? [{ label: t('spec.packs'), value: detail.packs }] : []),
+    ...(product.composition ? [{ label: t('spec.composition'), value: product.composition }] : []),
+    ...(product.packs.length > 0 ? [{ label: t('spec.packs'), value: product.packs.join(' | ') }] : []),
     { label: t('spec.manufacturer'), value: t('spec.manufacturerValue') },
   ]
 
   /* wa.me carries the opening message in ?text — the chat therefore starts with
      the SKU named, so the team knows which product is being asked about */
   const whatsappHref = `${CONTACT.whatsapp}?text=${encodeURIComponent(
-    `Hello SML Team, I would like to enquire about ${product.name} (${product.catLabel})${
-      detail?.composition ? ` — ${detail.composition}` : ''
+    `Hello SML Team, I would like to enquire about ${product.name} (${category})${
+      product.composition ? ` — ${product.composition}` : ''
     }. Please share pricing, pack sizes and availability in my area.`,
   )}`
 
@@ -149,26 +140,21 @@ export default async function ProductDetailPage({ params }: Props) {
 
               {/* no rule above this one — the labels already separate the two
                   facts, and a second line inside the card read as clutter */}
-              {detail?.packs && (
+              {product.packs.length > 0 && (
                 <div className="mt-3.5">
                   <span className="block text-[0.62rem] font-bold uppercase tracking-[0.2em] text-white/65">
                     {t('packSizes')}
                   </span>
-                  {/* the pack list is published as a pipe-separated run — each
-                      size is set as its own chip so the options scan at a glance */}
+                  {/* each size is its own chip so the options scan at a glance */}
                   <div className="flex flex-wrap gap-1.5 mt-1.5">
-                    {detail.packs
-                      .split('|')
-                      .map((pack) => pack.trim())
-                      .filter(Boolean)
-                      .map((pack) => (
-                        <span
-                          key={pack}
-                          className="inline-flex items-center rounded-md bg-white/12 px-2 py-0.5 text-[0.75rem] font-bold text-white/90"
-                        >
-                          {pack}
-                        </span>
-                      ))}
+                    {product.packs.map((pack) => (
+                      <span
+                        key={pack}
+                        className="inline-flex items-center rounded-md bg-white/12 px-2 py-0.5 text-[0.75rem] font-bold text-white/90"
+                      >
+                        {pack}
+                      </span>
+                    ))}
                   </div>
                 </div>
               )}
@@ -196,11 +182,11 @@ export default async function ProductDetailPage({ params }: Props) {
           {/* the spec sheet */}
           <div className="flex flex-col gap-5">
 
-            {detail?.composition && (
+            {product.composition && (
               <section className="bg-white border border-[#193174]/8 rounded-2xl px-6 py-5">
                 <SectionLabel>{t('composition')}</SectionLabel>
                 <p className="text-[0.92rem] leading-[1.75] text-[#193174]/70 m-0">
-                  {detail.composition}
+                  {product.composition}
                 </p>
               </section>
             )}
@@ -208,17 +194,17 @@ export default async function ProductDetailPage({ params }: Props) {
             {/* only appears once prices are published for the visitor's region */}
             <RegionalPrice product={slug} />
 
-            {detail?.benefits && detail.benefits.length > 0 && (
+            {product.benefits.length > 0 && (
               <section className="bg-white border border-[#193174]/8 rounded-2xl px-6 py-5">
                 <div className="flex items-center justify-between gap-4 mb-4">
                   <SectionLabel>{t('keyBenefits')}</SectionLabel>
                   <span className="text-[0.68rem] font-bold text-[#43791f] bg-[#43791f]/8 px-2.5 py-1 rounded-full tabular-nums -mt-3">
-                    {t('reasons', { count: detail.benefits.length })}
+                    {t('reasons', { count: product.benefits.length })}
                   </span>
                 </div>
                 {/* numbered tiles rather than a tick list — each claim reads as
                     its own point, and a long list collapses behind a toggle */}
-                <ProductBenefits benefits={detail.benefits} />
+                <ProductBenefits benefits={product.benefits} />
               </section>
             )}
 
@@ -280,7 +266,7 @@ export default async function ProductDetailPage({ params }: Props) {
                 {t('moreFrom', { category })}
               </h2>
               <a
-                href={getPathname({ href: `/products#${product.cat}`, locale })}
+                href={getPathname({ href: `/products#${cat}`, locale })}
                 className="inline-flex items-center gap-1.5 text-[0.82rem] font-bold text-[#43791f] hover:text-[#365f1a] transition-colors"
               >
                 {t('viewAll')} <ArrowRight className="w-3.5 h-3.5" />
@@ -290,8 +276,8 @@ export default async function ProductDetailPage({ params }: Props) {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               {related.map((item) => (
                 <a
-                  key={item.name}
-                  href={getPathname({ href: `/product/${productSlug(item.name)}`, locale })}
+                  key={item.slug}
+                  href={getPathname({ href: `/product/${item.slug}`, locale })}
                   className="flex gap-3.5 p-3 bg-white border border-[#193174]/8 rounded-2xl hover:border-[#43791f]/35 hover:shadow-[0_12px_28px_rgba(25,49,116,0.07)] transition-all duration-300 group"
                 >
                   <span className="flex-none w-[62px] h-[62px] rounded-xl bg-white border border-[#193174]/8 grid place-items-center overflow-hidden">
@@ -308,13 +294,13 @@ export default async function ProductDetailPage({ params }: Props) {
                   </span>
                   <span className="min-w-0 flex flex-col justify-center">
                     <span className="block text-[0.6rem] font-bold text-[#43791f] uppercase tracking-[0.14em]">
-                      {tCategory(item.cat)}
+                      {category}
                     </span>
                     <span className="block text-[0.92rem] font-bold text-[#193174] truncate group-hover:text-[#43791f] transition-colors">
                       {item.name}
                     </span>
                     <span className="block text-[0.75rem] text-[#193174]/45 truncate">
-                      {PRODUCT_DETAILS[item.name]?.composition || t('viewSpec')}
+                      {item.composition || t('viewSpec')}
                     </span>
                   </span>
                 </a>

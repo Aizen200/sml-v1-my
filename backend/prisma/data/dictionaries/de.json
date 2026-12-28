@@ -7,7 +7,10 @@
     "productNotFoundTitle": "Produkt nicht gefunden | SML Limited",
     "productTitle": "{name} — {category} | SML Limited",
     "productDescriptionWithComposition": "{name}: {composition}. {category} von SML Limited.",
-    "productDescription": "{name} – {category} von SML Limited."
+    "productDescription": "{name} – {category} von SML Limited.",
+    "blogTitle": "Blog | SML Limited",
+    "blogDescription": "Geschichten vom Feld, Tipps zum Pflanzenbau und Neuigkeiten von SML Limited.",
+    "postNotFoundTitle": "Beitrag nicht gefunden | SML Limited"
   },
   "language": {
     "label": "Sprache",
@@ -30,6 +33,7 @@
       "about": "Über uns",
       "business": "Geschäftsbereiche",
       "solutions": "Lösungen",
+      "blog": "Blog",
       "contact": "Kontakt"
     },
     "india": "Indien",
@@ -326,7 +330,8 @@
         "heading": "Über uns",
         "purpose": "Unser Auftrag und unsere Werte",
         "business": "Geschäftsbereiche",
-        "careers": "Karriere"
+        "careers": "Karriere",
+        "blog": "Blog"
       },
       "solutions": {
         "heading": "Unsere Lösungen",
@@ -479,5 +484,19 @@
       "message": "NACHRICHT",
       "thanks": "Vielen Dank."
     }
+  },
+  "blog": {
+    "eyebrow": "Blog & Neuigkeiten",
+    "title": "Geschichten und Neuigkeiten von SML",
+    "sub": "Geschichten vom Feld, Tipps zum Pflanzenbau und Neuigkeiten aus dem Unternehmen von unseren Teams.",
+    "empty": "Es gibt noch keine Beiträge. Schauen Sie bald wieder vorbei.",
+    "readMore": "Weiterlesen",
+    "types": {
+      "STORY": "Geschichte",
+      "NEWS": "Neuigkeit"
+    },
+    "back": "Zurück zum Blog",
+    "notFound": "Beitrag nicht gefunden",
+    "gallery": "Bilder"
   }
 }

@@ -7,7 +7,10 @@
     "productNotFoundTitle": "उत्पादन सापडले नाही | SML लिमिटेड",
     "productTitle": "{name} — {category} | SML लिमिटेड",
     "productDescriptionWithComposition": "{name}: {composition}. SML लिमिटेडचे {category}.",
-    "productDescription": "{name}, SML लिमिटेडचे एक {category}."
+    "productDescription": "{name}, SML लिमिटेडचे एक {category}.",
+    "blogTitle": "ब्लॉग | SML लिमिटेड",
+    "blogDescription": "शेतातील कथा, पिकांविषयी सल्ला आणि SML लिमिटेडच्या बातम्या.",
+    "postNotFoundTitle": "लेख सापडला नाही | SML लिमिटेड"
   },
   "language": {
     "label": "भाषा",
@@ -30,6 +33,7 @@
       "about": "आमच्याबद्दल",
       "business": "आमचा व्यवसाय",
       "solutions": "आमचे उपाय",
+      "blog": "ब्लॉग",
       "contact": "संपर्क"
     },
     "india": "भारत",
@@ -326,7 +330,8 @@
         "heading": "आमच्याबद्दल",
         "purpose": "आमचे उद्दिष्ट आणि मूल्ये",
         "business": "आमचा व्यवसाय",
-        "careers": "करिअर"
+        "careers": "करिअर",
+        "blog": "ब्लॉग"
       },
       "solutions": {
         "heading": "आमचे उपाय",
@@ -479,5 +484,19 @@
       "message": "संदेश",
       "thanks": "धन्यवाद."
     }
+  },
+  "blog": {
+    "eyebrow": "ब्लॉग आणि बातम्या",
+    "title": "SML च्या कथा आणि बातम्या",
+    "sub": "आमच्या टीमकडून शेतातील कथा, पिकांविषयी सल्ला आणि कंपनीच्या बातम्या.",
+    "empty": "अद्याप कोणतेही लेख नाहीत. कृपया लवकरच पुन्हा भेट द्या.",
+    "readMore": "अधिक वाचा",
+    "types": {
+      "STORY": "कथा",
+      "NEWS": "बातमी"
+    },
+    "back": "ब्लॉगवर परत जा",
+    "notFound": "लेख सापडला नाही",
+    "gallery": "छायाचित्रे"
   }
 }

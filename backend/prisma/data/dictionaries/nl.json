@@ -7,7 +7,10 @@
     "productNotFoundTitle": "Product niet gevonden | SML Limited",
     "productTitle": "{name} — {category} | SML Limited",
     "productDescriptionWithComposition": "{name}: {composition}. {category} van SML Limited.",
-    "productDescription": "{name}, {category} van SML Limited."
+    "productDescription": "{name}, {category} van SML Limited.",
+    "blogTitle": "Blog | SML Limited",
+    "blogDescription": "Verhalen uit het veld, teeltadvies en nieuws van SML Limited.",
+    "postNotFoundTitle": "Bericht niet gevonden | SML Limited"
   },
   "language": {
     "label": "Taal",
@@ -30,6 +33,7 @@
       "about": "Over ons",
       "business": "Onze activiteiten",
       "solutions": "Onze oplossingen",
+      "blog": "Blog",
       "contact": "Contact"
     },
     "india": "India",
@@ -326,7 +330,8 @@
         "heading": "Over ons",
         "purpose": "Ons doel en onze waarden",
         "business": "Onze activiteiten",
-        "careers": "Vacatures"
+        "careers": "Vacatures",
+        "blog": "Blog"
       },
       "solutions": {
         "heading": "Onze oplossingen",
@@ -479,5 +484,19 @@
       "message": "BERICHT",
       "thanks": "Dank u wel."
     }
+  },
+  "blog": {
+    "eyebrow": "Blog en nieuws",
+    "title": "Verhalen en nieuws van SML",
+    "sub": "Verhalen uit het veld, teeltadvies en bedrijfsnieuws van onze teams.",
+    "empty": "Er zijn nog geen berichten. Kom binnenkort terug.",
+    "readMore": "Lees meer",
+    "types": {
+      "STORY": "Verhaal",
+      "NEWS": "Nieuws"
+    },
+    "back": "Terug naar de blog",
+    "notFound": "Bericht niet gevonden",
+    "gallery": "Afbeeldingen"
   }
 }

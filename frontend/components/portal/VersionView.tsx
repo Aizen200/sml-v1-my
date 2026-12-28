@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import type { Content, Version } from '@/lib/portal/types'
 import { Badge, Card, dateTime, label } from './ui'
 
-const MARKETING = [
+const TEXT = [
   ['summary', 'Summary'],
   ['storyBody', 'Story'],
   ['heroImageKey', 'Hero image'],
@@ -14,7 +14,7 @@ const MARKETING = [
   ['seoDescription', 'Search description'],
   ['blocks', 'Blocks'],
 ] as const
-const AGRONOMY = [
+const TECHNICAL = [
   ['activeIngredients', 'Active ingredients'],
   ['dose', 'Dose'],
   ['applicationMethod', 'Application method'],
@@ -33,11 +33,11 @@ function shown(value: unknown): ReactNode {
   return String(value)
 }
 
-/** One role's half of a version, read-only. */
-export function Fields({ version, side }: { version: Version; side: 'marketing' | 'agronomy' }) {
+/** One half of a version, read-only. */
+export function Fields({ version, side }: { version: Version; side: 'text' | 'technical' }) {
   return (
     <dl className="m-0 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[170px_1fr]">
-      {(side === 'marketing' ? MARKETING : AGRONOMY).map(([key, name]) => (
+      {(side === 'text' ? TEXT : TECHNICAL).map(([key, name]) => (
         <div key={key} className="contents">
           <dt className="font-semibold text-[#193174]">{name}</dt>
           <dd className="m-0 min-w-0 whitespace-pre-wrap break-words">{shown(version.payload[key])}</dd>

@@ -14,6 +14,10 @@ import Divisions from '@/components/sections/Divisions'
 // import Gallery from '@/components/sections/Gallery'
 // import Recognition from '@/components/sections/Recognition'
 import { routing } from '@/i18n/routing'
+import { getProductCards } from '@/lib/products'
+
+// any other first segment is a 404
+export const dynamicParams = false
 
 /**
  * The homepage, in the order the sections appear.
@@ -28,6 +32,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // the layout has already 404'd any other value — this only narrows the type
   if (!hasLocale(routing.locales, locale)) return null
   setRequestLocale(locale)
+  const products = await getProductCards()
 
   return (
     <>
@@ -35,7 +40,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <About />
       {/* the counters back up the scale claims About just made */}
       <Presence />
-      <Solutions />
+      <Solutions products={products} />
       <Brand />
       <Mantra />
       <Footprint />

@@ -7,7 +7,10 @@
     "productNotFoundTitle": "ઉત્પાદન મળ્યું નથી | SML લિમિટેડ",
     "productTitle": "{name} — {category} | SML લિમિટેડ",
     "productDescriptionWithComposition": "{name}: {composition}. SML લિમિટેડનું {category}.",
-    "productDescription": "{name}, SML લિમિટેડનું એક {category}."
+    "productDescription": "{name}, SML લિમિટેડનું એક {category}.",
+    "blogTitle": "બ્લૉગ | SML લિમિટેડ",
+    "blogDescription": "ખેતરની વાતો, પાક અંગેની સલાહ અને SML લિમિટેડના સમાચાર.",
+    "postNotFoundTitle": "લેખ મળ્યો નથી | SML લિમિટેડ"
   },
   "language": {
     "label": "ભાષા",
@@ -30,6 +33,7 @@
       "about": "અમારા વિશે",
       "business": "અમારો વ્યવસાય",
       "solutions": "અમારા ઉકેલો",
+      "blog": "બ્લૉગ",
       "contact": "સંપર્ક"
     },
     "india": "ભારત",
@@ -326,7 +330,8 @@
         "heading": "અમારા વિશે",
         "purpose": "અમારો હેતુ અને મૂલ્યો",
         "business": "અમારો વ્યવસાય",
-        "careers": "કારકિર્દી"
+        "careers": "કારકિર્દી",
+        "blog": "બ્લૉગ"
       },
       "solutions": {
         "heading": "અમારા ઉકેલો",
@@ -479,5 +484,19 @@
       "message": "સંદેશ",
       "thanks": "આભાર."
     }
+  },
+  "blog": {
+    "eyebrow": "બ્લૉગ અને સમાચાર",
+    "title": "SMLની વાતો અને સમાચાર",
+    "sub": "અમારી ટીમો તરફથી ખેતરની વાતો, પાક અંગેની સલાહ અને કંપનીના સમાચાર.",
+    "empty": "હજી કોઈ લેખ નથી. કૃપા કરીને થોડા સમયમાં ફરી જુઓ.",
+    "readMore": "વધુ વાંચો",
+    "types": {
+      "STORY": "વાર્તા",
+      "NEWS": "સમાચાર"
+    },
+    "back": "બ્લૉગ પર પાછા જાઓ",
+    "notFound": "લેખ મળ્યો નથી",
+    "gallery": "તસવીરો"
   }
 }

@@ -7,7 +7,10 @@
     "productNotFoundTitle": "Product not found | SML Limited",
     "productTitle": "{name} — {category} | SML Limited",
     "productDescriptionWithComposition": "{name}: {composition}. {category} from SML Limited.",
-    "productDescription": "{name}, a {category} from SML Limited."
+    "productDescription": "{name}, a {category} from SML Limited.",
+    "blogTitle": "Blog | SML Limited",
+    "blogDescription": "Stories from the field, crop advice and news from SML Limited.",
+    "postNotFoundTitle": "Post not found | SML Limited"
   },
   "language": {
     "label": "Language",
@@ -30,6 +33,7 @@
       "about": "About Us",
       "business": "Our Business",
       "solutions": "Our Solutions",
+      "blog": "Blog",
       "contact": "Contact"
     },
     "india": "India",
@@ -326,7 +330,8 @@
         "heading": "About Us",
         "purpose": "Our Purpose & Value",
         "business": "Our Business",
-        "careers": "Careers"
+        "careers": "Careers",
+        "blog": "Blog"
       },
       "solutions": {
         "heading": "Our Solutions",
@@ -479,5 +484,19 @@
       "message": "MESSAGE",
       "thanks": "Thank you."
     }
+  },
+  "blog": {
+    "eyebrow": "Blog & News",
+    "title": "Stories and news from SML",
+    "sub": "Field stories, crop advice and company news from our teams.",
+    "empty": "There are no posts yet. Please check back soon.",
+    "readMore": "Read more",
+    "types": {
+      "STORY": "Story",
+      "NEWS": "News"
+    },
+    "back": "Back to the blog",
+    "notFound": "Post not found",
+    "gallery": "Pictures"
   }
 }

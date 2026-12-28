@@ -1,9 +1,15 @@
 /** What the backend's staff routes answer with — see backend/src/routes. */
 
-export type Role = 'ADMIN' | 'BRAND_MARKETING' | 'AGRONOMY'
+import type { ProductCategory } from '@/data/products'
+
+export type Role = 'ADMIN' | 'BLOG_MANAGER' | 'PRODUCT_MANAGER'
 export const CONTENT_TYPES = ['PRODUCT', 'CROP', 'SOLUTION', 'INNOVATION', 'STORY', 'NEWS', 'PAGE'] as const
-export const AGRONOMY_TYPES = ['PRODUCT', 'CROP', 'SOLUTION'] as const
-export const CONTENT_STATUSES = ['DRAFT', 'SUBMITTED', 'AGRONOMY_APPROVED', 'PUBLISHED', 'REJECTED'] as const
+/** what an admin can start: products are edited on their own page instead */
+export const NEW_CONTENT_TYPES = ['CROP', 'SOLUTION', 'INNOVATION', 'STORY', 'NEWS', 'PAGE'] as const
+export const BLOG_TYPES = ['STORY', 'NEWS'] as const
+/** these are approved before they can be published */
+const TECHNICAL_TYPES = ['PRODUCT', 'CROP', 'SOLUTION'] as const
+export const CONTENT_STATUSES = ['DRAFT', 'SUBMITTED', 'APPROVED', 'PUBLISHED', 'REJECTED'] as const
 export const DOCUMENT_TYPES = ['LABEL', 'SDS', 'DATA_SHEET', 'CERTIFICATION', 'MODEL_3D', 'IMAGE', 'PDF'] as const
 export const LEAD_TYPES = ['ENQUIRY', 'PARTNER', 'CAREER', 'NEWSLETTER'] as const
 export const LEAD_STATUSES = ['NEW', 'IN_PROGRESS', 'CONTACTED', 'CLOSED'] as const
@@ -11,7 +17,7 @@ export type ContentType = (typeof CONTENT_TYPES)[number]
 export type ContentStatus = (typeof CONTENT_STATUSES)[number]
 export type LeadStatus = (typeof LEAD_STATUSES)[number]
 
-export const needsAgronomy = (type: ContentType) => (AGRONOMY_TYPES as readonly string[]).includes(type)
+export const needsApproval = (type: ContentType) => (TECHNICAL_TYPES as readonly string[]).includes(type)
 
 export interface Page<T> {
   items: T[]
@@ -47,7 +53,7 @@ export interface Approval {
   reviewer: Person | null
 }
 
-export interface MarketingPayload {
+export interface TextPayload {
   summary?: string
   storyBody?: string
   heroImageKey?: string
@@ -57,7 +63,7 @@ export interface MarketingPayload {
   blocks?: Record<string, unknown>[]
 }
 
-export interface AgronomyPayload {
+export interface TechnicalPayload {
   activeIngredients?: string[]
   dose?: string
   applicationMethod?: string
@@ -78,7 +84,7 @@ export interface VersionSummary {
 }
 
 export interface Version extends VersionSummary {
-  payload: MarketingPayload & AgronomyPayload
+  payload: TextPayload & TechnicalPayload
   approvals: Approval[]
 }
 
@@ -102,10 +108,18 @@ export interface Content extends ContentBase {
   documents: Pick<StaffDocument, 'id' | 'type' | 'title' | 'version' | 'expiryDate'>[]
 }
 
-export interface QueueItem extends Omit<Approval, 'requiredRole'> {
-  contentVersion: Omit<VersionSummary, 'publishedAt' | 'createdAt'> & {
-    contentItem: Pick<ContentBase, 'id' | 'type' | 'slug' | 'status'>
-  }
+export interface StaffProduct {
+  id: string
+  slug: string
+  name: string
+  categories: ProductCategory[]
+  imageUrl: string
+  note: string
+  composition: string
+  packs: string[]
+  benefits: string[]
+  isPublished: boolean
+  updatedAt: string
 }
 
 export interface StaffDocument {

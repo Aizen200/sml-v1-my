@@ -31,12 +31,13 @@ export const CONTACT = {
 
 /* ------------------------------------------------------------------ header */
 
-/** `key` names the label in the messages' `header.nav` */
+/** `key` names the label in the messages' `header.nav`; a `#` link is a homepage section */
 export const NAV_LINKS = [
   { href: '#about', key: 'about' },
   { href: '#business', key: 'business' },
   { href: '#solutions', key: 'solutions' },
   // { href: '#trust', key: 'accreditation' },  — section is hidden for now
+  { href: '/blog', key: 'blog' },
   { href: '#contact', key: 'contact' },
 ] as const
 
@@ -331,6 +332,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { href: '/#about', key: 'purpose' },
       { href: '/#business', key: 'business' },
       { href: 'https://sml-ltd.com/career/', key: 'careers', external: true },
+      { href: '/blog', key: 'blog' },
     ],
   },
   {

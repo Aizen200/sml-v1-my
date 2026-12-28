@@ -14,6 +14,7 @@ const PORTALS: { role: Role; name: string; home: string; links: { href: string; 
     name: 'Admin',
     home: '/portal/admin',
     links: [
+      { href: '/portal/products', label: 'Products' },
       { href: '/portal/admin/content', label: 'Content & publishing' },
       { href: '/portal/admin/users', label: 'Users & roles' },
       { href: '/portal/admin/leads', label: 'Leads' },
@@ -22,21 +23,21 @@ const PORTALS: { role: Role; name: string; home: string; links: { href: string; 
     ],
   },
   {
-    role: 'BRAND_MARKETING',
-    name: 'Marketing',
-    home: '/portal/marketing',
+    role: 'BLOG_MANAGER',
+    name: 'Blog',
+    home: '/portal/blog',
     links: [
-      { href: '/portal/marketing', label: 'Content' },
-      { href: '/portal/marketing/new', label: 'New draft' },
+      { href: '/portal/blog', label: 'Posts' },
+      { href: '/portal/blog/new', label: 'New post' },
     ],
   },
   {
-    role: 'AGRONOMY',
-    name: 'Agronomy',
-    home: '/portal/agronomy',
+    role: 'PRODUCT_MANAGER',
+    name: 'Products',
+    home: '/portal/products',
     links: [
-      { href: '/portal/agronomy', label: 'Review queue' },
-      { href: '/portal/agronomy/content', label: 'Products, crops & solutions' },
+      { href: '/portal/products', label: 'All products' },
+      { href: '/portal/products/new', label: 'Add a product' },
     ],
   },
 ]
@@ -100,8 +101,9 @@ export default function Shell({ children }: { children: ReactNode }) {
   const portals = portalsFor(data.user.roles)
   const within = (path: string) => pathname === path || pathname.startsWith(`${path}/`)
   const current = PORTALS.find((p) => within(p.home))
-  const allowed = !current || portals.includes(current)
-  // the most specific link wins, so "Content" isn't lit on "New draft" too
+  // admins use the product pages too, through a link of their own
+  const allowed = !current || portals.some((p) => within(p.home) || p.links.some((l) => within(l.href)))
+  // the most specific link wins, so "Posts" isn't lit on "New post" too
   const active = portals
     .flatMap((p) => p.links)
     .filter((l) => within(l.href))

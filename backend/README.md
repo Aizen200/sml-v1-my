@@ -1,8 +1,9 @@
 # SML backend
 
 A separate API for the SML website. It stores the languages, translations,
-region rules, regional settings (markets) and regional prices in PostgreSQL, and
-runs the staff portals: accounts, content approval, leads and the audit trail.
+region rules, regional settings (markets), regional prices and products in
+PostgreSQL, and runs the staff portals: accounts, products, blog and content
+approval, leads and the audit trail.
 
 **Stack:** Node.js · Express 5 · TypeScript · PostgreSQL · Prisma 7
 
@@ -18,6 +19,7 @@ cp .env.example .env          # then fill in DATABASE_URL and ADMIN_API_KEY
 createdb sml                  # or create the database any other way
 npm run db:migrate            # creates the tables
 npm run db:seed               # loads languages, rules, translations and markets from the website
+npm run products:import       # loads the product catalogue
 npm run dev                   # http://localhost:4000
 ```
 
@@ -44,7 +46,8 @@ here, then re-run the seed.
 | `npm run db:migrate` | create a migration from schema changes and apply it |
 | `npm run db:deploy` | apply existing migrations (production) |
 | `npm run db:seed` | load data from the website's files |
-| `npm run admin:create -- you@example.com "Your Name"` | create the first admin, or reset a password; add `BRAND_MARKETING` or `AGRONOMY` at the end for those roles |
+| `npm run admin:create -- you@example.com "Your Name"` | create the first admin, or reset a password; add `BLOG_MANAGER` or `PRODUCT_MANAGER` at the end for those roles |
+| `npm run products:import` | add the products in `prisma/data/products.json` that the database doesn't have; the others are left as they are |
 | `npm run db:studio` | browse the tables in Prisma Studio |
 
 ## Endpoints
@@ -60,6 +63,9 @@ here, then re-run the seed.
 | DELETE | `/api/locale-rules/:id` | admin | remove a rule |
 | GET | `/api/markets` | — | regions: flag, currency, default language, countries, contact details, local website |
 | PUT | `/api/markets/:code` | admin | create or change a region; send only the fields to change |
+| GET | `/api/products` | — | the products shown on the website, in order |
+| GET | `/api/posts`, `/api/posts/:slug` | — | the published blog posts and news, newest first; one with its text |
+| GET | `/api/posts/images/:key` | — | sends the browser on to an uploaded picture |
 | GET | `/api/prices/:product?market=IN` | — | a product's prices in one region's currency |
 | PUT | `/api/prices` | admin | set a price: `{ "product": "bulton", "market": "IN", "packSize": "1 kg", "amount": 450 }` |
 | DELETE | `/api/prices/:id` | admin | remove a price |
@@ -87,8 +93,8 @@ API so that the sign-in cookie is first-party. What each route accepts is in
 | POST | `/users/:id/revoke-sessions` | sign them out everywhere |
 | PATCH | `/users/:id/roles`, `/disable`, `/enable` | disabling ends every session at once |
 | GET | `/content`, `/content/:id` | list (`?status=&type=`), one with its versions |
-| POST, PATCH | `/content`, `/content/:id/versions`, `/content/:id/versions/:versionId` | create and edit, marketing and technical fields alike |
-| POST | `/content/:id/submit`, `/approve` | the approval agronomy would otherwise give |
+| POST, PATCH | `/content`, `/content/:id/versions`, `/content/:id/versions/:versionId` | create and edit, text and technical details alike |
+| POST | `/content/:id/submit`, `/approve` | crops and solutions have to be approved before they can be published |
 | PUT, DELETE | `/content/:id/documents/:documentId` | attach and detach a document |
 | POST | `/content/:id/publish`, `/schedule`, `/reject`, `/unpublish`, `/rollback` | see the workflow below |
 | GET, POST | `/documents` | list (`?type=`), add a file already uploaded with `/documents/presign` |
@@ -99,22 +105,27 @@ API so that the sign-in cookie is first-party. What each route accepts is in
 | GET | `/leads` | list (`?type=&status=`) |
 | PATCH | `/leads/:id/status` | |
 | GET | `/audit-logs` | list (`?actorId=&action=&targetTable=&from=&to=`) |
-| **BRAND_MARKETING** | `/api/marketing` | |
+| **BLOG_MANAGER** | `/api/blog` | only `STORY` and `NEWS` |
 | GET, POST | `/content` | list, create a draft |
 | GET | `/content/:id` | one with its versions |
-| PATCH | `/content/:id/versions/:versionId` | edit the marketing fields |
+| PATCH | `/content/:id/versions/:versionId` | edit the post |
 | POST | `/content/:id/versions` | copy a version into a new draft |
 | POST | `/content/:id/submit` | send for approval |
 | POST | `/media/presign` | an S3 URL to upload one image to |
-| **AGRONOMY** | `/api/agronomy` | |
-| GET | `/queue` | requests to review (`?status=PENDING`) |
-| GET | `/content`, `/content/:id` | products, crops and solutions |
-| PATCH | `/content/:id/versions/:versionId` | edit the technical fields |
-| POST | `/approvals/:approvalId/approve`, `/reject` | rejecting needs a comment |
+| **PRODUCT_MANAGER or ADMIN** | `/api/manage/products` | |
+| GET, POST | `/` | list (`?search=&category=&isPublished=`), add |
+| GET, PATCH | `/:id` | one product; send only the fields to change |
 
-**Workflow** (`src/lib/workflow.ts`). Products, crops and solutions go
-`DRAFT → SUBMITTED → AGRONOMY_APPROVED → PUBLISHED`; other types skip agronomy.
-Admins can do every step, but none is skipped.
+**Products** have a table of their own and no approval step: a saved change shows
+on the website within a minute or so, and is in the audit trail with the old
+values. A product's `slug` is made from its first name and never changes, because
+its web address and its prices depend on it. There is no delete; hide it with
+`isPublished: false`. While the API can't be reached, the website keeps showing
+the products it last loaded.
+
+**Workflow** (`src/lib/workflow.ts`). Blog posts and other content go
+`DRAFT → SUBMITTED → PUBLISHED`; crops and solutions have an `APPROVED` step
+before publishing. The blog manager writes and submits; only admins publish.
 Either can be sent back as `REJECTED`. `status` is about the newest version, so an
 item can be a `DRAFT` while its older version is still live. A version that has
 been published can't be edited, only copied into a new one. Each item has one
@@ -155,6 +166,7 @@ product with no price in the visitor's region shows no price on the site.
 | `locale_rules` | country (and optional state) → language |
 | `markets` | regions: currency, default language, countries, contact details, website |
 | `product_prices` | price per product, region and pack size |
+| `products` | the catalogue: name, categories, picture, composition, packs, benefits |
 | `users`, `user_roles` | staff accounts and their roles |
 | `content_items`, `content_versions` | content and its versions |
 | `approval_requests` | who has to review a version, and what they decided |

@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     // the staff portal's calls go through this site, so that its sign-in cookie
     // is first-party. The address is fixed when the site is built.
-    return ['auth', 'notifications', 'admin', 'marketing', 'agronomy'].map((area) => ({
+    return ['auth', 'notifications', 'admin', 'blog', 'manage'].map((area) => ({
       source: `/api/${area}/:path*`,
       destination: `${API_URL}/api/${area}/:path*`,
     }))

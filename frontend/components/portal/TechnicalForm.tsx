@@ -1,6 +1,6 @@
 'use client'
 
-import type { AgronomyPayload } from '@/lib/portal/types'
+import type { TechnicalPayload } from '@/lib/portal/types'
 import { Field, INPUT } from './ui'
 
 const LISTS = [
@@ -15,10 +15,10 @@ const TEXTS = [
   ['trialResults', 'Trial results', 6, undefined],
 ] as const
 
-export type AgronomyDraft = Record<keyof AgronomyPayload, string>
+export type TechnicalDraft = Record<keyof TechnicalPayload, string>
 
 /** Lists are edited as text, one entry per line. */
-export const toAgronomyDraft = (p: AgronomyPayload): AgronomyDraft => ({
+export const toTechnicalDraft = (p: TechnicalPayload): TechnicalDraft => ({
   activeIngredients: p.activeIngredients?.join('\n') ?? '',
   targetCrops: p.targetCrops?.join('\n') ?? '',
   targetProblems: p.targetProblems?.join('\n') ?? '',
@@ -29,27 +29,25 @@ export const toAgronomyDraft = (p: AgronomyPayload): AgronomyDraft => ({
 })
 
 const lines = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean)
-export const toAgronomyPayload = (d: AgronomyDraft): AgronomyPayload => ({
+export const toTechnicalPayload = (d: TechnicalDraft): TechnicalPayload => ({
   ...d,
   activeIngredients: lines(d.activeIngredients),
   targetCrops: lines(d.targetCrops),
   targetProblems: lines(d.targetProblems),
 })
 
-/** The fields agronomy owns. */
-export default function AgronomyForm({
+/** The technical details of crops and solutions. */
+export default function TechnicalForm({
   draft,
   onChange,
   errors,
-  disabled,
 }: {
-  draft: AgronomyDraft
-  onChange: (draft: AgronomyDraft) => void
+  draft: TechnicalDraft
+  onChange: (draft: TechnicalDraft) => void
   errors?: Record<string, string[]>
-  disabled?: boolean
 }) {
   return (
-    <fieldset disabled={disabled} className="m-0 border-0 p-0">
+    <>
       {LISTS.map(([key, name]) => (
         <Field key={key} label={name} hint="One per line" error={errors?.[key]}>
           <textarea rows={3} value={draft[key]} onChange={(e) => onChange({ ...draft, [key]: e.target.value })} className={INPUT} />
@@ -60,6 +58,6 @@ export default function AgronomyForm({
           <textarea rows={rows} maxLength={max} value={draft[key]} onChange={(e) => onChange({ ...draft, [key]: e.target.value })} className={INPUT} />
         </Field>
       ))}
-    </fieldset>
+    </>
   )
 }

@@ -5,7 +5,7 @@ import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 're
 /** The few pieces every portal page is built from. */
 
 const words = (value: string) => value.toLowerCase().replace(/[_.]/g, ' ')
-/** BRAND_MARKETING → Brand marketing */
+/** BLOG_MANAGER → Blog manager */
 const NAMES: Record<string, string> = { SDS: 'Safety data sheet', PDF: 'PDF', MODEL_3D: '3D model', PAGE: 'Homepage & banners' }
 export const label = (value: string) =>
   NAMES[value] ?? words(value).replace(/^./, (first) => first.toUpperCase())
@@ -43,7 +43,6 @@ export function Button({
 const BADGE: Record<string, string> = {
   PUBLISHED: 'bg-[#43791f]/12 text-[#365f1a]',
   APPROVED: 'bg-[#43791f]/12 text-[#365f1a]',
-  AGRONOMY_APPROVED: 'bg-[#43791f]/12 text-[#365f1a]',
   SUBMITTED: 'bg-[#8a5a00]/12 text-[#7a5000]',
   PENDING: 'bg-[#8a5a00]/12 text-[#7a5000]',
   NEW: 'bg-[#8a5a00]/12 text-[#7a5000]',

@@ -1,6 +1,6 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
 import { BROCHURE_URL, NAV_LINKS } from '@/data/site'
@@ -8,7 +8,7 @@ import { Download, Globe } from '@/components/ui/icons'
 import { useEnquiry } from '@/components/enquiry/EnquiryProvider'
 import LanguageSwitcher from '@/components/i18n/LanguageSwitcher'
 import RegionSwitcher from '@/components/i18n/RegionSwitcher'
-import { Link, usePathname } from '@/i18n/navigation'
+import { getPathname, Link, usePathname } from '@/i18n/navigation'
 
 export default function Header() {
   const { open: openEnquiry } = useEnquiry()
@@ -28,6 +28,10 @@ export default function Header() {
   // on a light page, so it starts in its solid state and never changes on scroll.
   const pathname = usePathname()
   const solid = scrolled || pathname !== '/'
+
+  // the sections are on the homepage, so from any other page the links go there
+  const locale = useLocale()
+  const section = (hash: string) => (pathname === '/' ? hash : `${getPathname({ href: '/', locale })}${hash}`)
 
   return (
     <>
@@ -80,12 +84,12 @@ export default function Header() {
             </Link>
 
             {/* Desktop nav links */}
-            <ul className="hidden md:flex items-center gap-7 list-none m-0 p-0 ml-auto">
+            <ul className="hidden md:flex items-center gap-5 lg:gap-7 list-none m-0 p-0 ml-auto">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
                   <a
-                    href={link.href}
-                    className="text-[0.9rem] font-semibold text-[#193174]/85 relative py-1 transition-colors duration-200 hover:text-[#43791f] after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-[2px] after:bg-[#43791f] after:scale-x-0 after:origin-right after:transition-transform after:duration-300 hover:after:scale-x-100 hover:after:origin-left"
+                    href={link.href.startsWith('#') ? section(link.href) : getPathname({ href: link.href, locale })}
+                    className="whitespace-nowrap text-[0.9rem] font-semibold text-[#193174]/85 relative py-1 transition-colors duration-200 hover:text-[#43791f] after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-[2px] after:bg-[#43791f] after:scale-x-0 after:origin-right after:transition-transform after:duration-300 hover:after:scale-x-100 hover:after:origin-left"
                   >
                     {t(`nav.${link.key}`)}
                   </a>
@@ -93,10 +97,10 @@ export default function Header() {
               ))}
             </ul>
 
-            {/* Desktop CTA */}
+            {/* Desktop CTA — on a tablet the menu needs its room, and has the same link */}
             <a
-              href="#solutions"
-              className="hidden md:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#43791f] hover:bg-[#365f1a] text-white text-sm font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 ml-6"
+              href={section('#solutions')}
+              className="hidden lg:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#43791f] hover:bg-[#365f1a] text-white text-sm font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 ml-6"
             >
               {t('exploreProducts')}
             </a>
@@ -128,7 +132,7 @@ export default function Header() {
 
           {/* About */}
           <a
-            href="#about"
+            href={section('#about')}
             className="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-[#193174] active:scale-90 transition-all"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -140,7 +144,7 @@ export default function Header() {
 
           {/* Products */}
           <a
-            href="#solutions"
+            href={section('#solutions')}
             className="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-[#193174] active:scale-90 transition-all"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -155,7 +159,7 @@ export default function Header() {
           {/* Centre — logo mark, jumps to the world footprint map */}
           <div className="flex items-center justify-center">
             <a
-              href="#footprint"
+              href={section('#footprint')}
               aria-label={t('tabs.footprint')}
               className="flex items-center justify-center rounded-full bg-white border border-slate-200 shadow-[0_4px_14px_rgba(25,49,116,0.18)] active:scale-90 transition-transform -translate-y-3"
               style={{ width: '52px', height: '52px' }}
@@ -166,7 +170,7 @@ export default function Header() {
 
           {/* Presence */}
           <a
-            href="#presence"
+            href={section('#presence')}
             className="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-[#193174] active:scale-90 transition-all"
           >
             <Globe size={20} strokeWidth={2} />

@@ -3,18 +3,40 @@
  * category pages. Categories are the site's own; several are known to be
  * miscategorised upstream (see README §3) and are mirrored here as-is so the
  * fix happens in one place when the master catalogue arrives.
+ *
+ * The live site shows the products in the backend's database, which staff edit
+ * at /portal/products (see lib/products.ts). This list is the fallback, and
+ * where backend/prisma/data/products.json came from.
  */
 
-export type ProductCategory =
-  | 'insecticide'
-  | 'other-insecticide'
-  | 'fungicide'
-  | 'herbicide'
-  | 'fertiliser'
-  | 'biological'
-  | 'pgr'
+export const PRODUCT_CATEGORIES = [
+  'insecticide',
+  'other-insecticide',
+  'fungicide',
+  'herbicide',
+  'fertiliser',
+  'biological',
+  'pgr',
+] as const
+export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number]
 
+export const isProductCategory = (value: string): value is ProductCategory =>
+  (PRODUCT_CATEGORIES as readonly string[]).includes(value)
+
+/** A product as the shelves and cards show it. */
 export interface Product {
+  /** the end of its web address: /product/<slug> */
+  slug: string
+  name: string
+  /** every category it is listed under; the first is the main one */
+  cats: ProductCategory[]
+  /** packshot address; empty when there is none */
+  img: string
+  /** positioning line; empty for most SKUs */
+  note: string
+}
+
+interface BundledProduct {
   name: string
   /** category slug, used for filtering and anchor links */
   cat: ProductCategory
@@ -26,7 +48,7 @@ export interface Product {
   note: string
 }
 
-export const PRODUCTS: Product[] = [
+export const PRODUCTS: BundledProduct[] = [
   {
     name: "Mazda",
     cat: "insecticide",
@@ -622,20 +644,19 @@ export const PRODUCT_FAMILIES: ProductFamily[] = [
   },
 ]
 
-export const productsIn = (cat: ProductCategory | null): Product[] =>
-  cat ? PRODUCTS.filter((p) => p.cat === cat) : []
+export const productsIn = (products: Product[], cat: ProductCategory | null): Product[] =>
+  cat ? products.filter((p) => p.cats.includes(cat)) : []
 
-export const familyCount = (family: ProductFamily): number =>
-  family.subs.reduce((total, sub) => total + productsIn(sub.cat).length, 0)
+export const familyCount = (products: Product[], family: ProductFamily): number =>
+  family.subs.reduce((total, sub) => total + productsIn(products, sub.cat).length, 0)
 
 /**
  * The URL segment for a product page.
  *
  * Several SKUs carry a "+" in the name (Emerald Z+, Metrite ++). A literal "+"
  * does not survive the round trip through a path segment — it comes back as a
- * space and the lookup misses — so it is spelled out. Every link to a product
- * and the route's own `generateStaticParams` must go through this one function,
- * or the two disagree and the page 404s.
+ * space and the lookup misses — so it is spelled out. Only for the bundled
+ * products: links use `slug`, which the backend sets by the same rules.
  */
 export const productSlug = (name: string): string =>
   name

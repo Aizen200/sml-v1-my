@@ -53,8 +53,8 @@ type Props = {
   params: Promise<{ locale: string }>
 }
 
-// one static build per language; any other first segment is a 404
-export const dynamicParams = false
+// One static build per language. The pages refuse any other first segment, not
+// this layout: that would also refuse products added since the site was built.
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))

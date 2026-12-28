@@ -17,6 +17,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "admin:create": "tsx scripts/create-admin.ts",
+    "products:import": "tsx scripts/import-products.ts",
     "db:studio": "prisma studio"
   },
   "dependencies": {

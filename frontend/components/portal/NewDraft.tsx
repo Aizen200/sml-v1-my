@@ -6,8 +6,8 @@ import { useState } from 'react'
 import { routing } from '@/i18n/routing'
 import { LOCALE_META } from '@/lib/i18n/config'
 import { api, useAction } from '@/lib/portal/api'
-import { CONTENT_TYPES, needsAgronomy, type Content, type ContentType } from '@/lib/portal/types'
-import MarketingForm, { toBody, toDraft, type PortalApi } from './MarketingForm'
+import { BLOG_TYPES, needsApproval, NEW_CONTENT_TYPES, type Content, type ContentType } from '@/lib/portal/types'
+import ContentForm, { toBody, toDraft, type PortalApi } from './ContentForm'
 import { Alert, Button, Card, Field, INPUT, label, PageHead } from './ui'
 
 /** Starts a content item. `base` is where the item's own page is, in the same portal. */
@@ -32,13 +32,11 @@ export default function NewDraft({ portal, base }: { portal: PortalApi; base: st
         })
       }}
     >
-      <PageHead title="New draft" />
+      <PageHead title={portal === '/blog' ? 'New post' : 'New draft'} />
       <Card>
-        <Field label="Type" hint={needsAgronomy(type) ? portal === '/admin'
-                ? 'Add the technical details on the next page. This type has to be approved before it can be published.'
-                : 'Agronomy has to approve this type before it can be published.' : undefined}>
+        <Field label="Type" hint={needsApproval(type) ? 'Add the technical details on the next page. This type has to be approved before it can be published.' : undefined}>
           <select value={type} onChange={(e) => setType(e.target.value as ContentType)} className={INPUT}>
-            {CONTENT_TYPES.map((t) => (
+            {(portal === '/blog' ? BLOG_TYPES : NEW_CONTENT_TYPES).map((t) => (
               <option key={t} value={t}>
                 {label(t)}
               </option>
@@ -57,7 +55,7 @@ export default function NewDraft({ portal, base }: { portal: PortalApi; base: st
             ))}
           </select>
         </Field>
-        <MarketingForm portal={portal} draft={draft} onChange={setDraft} errors={error?.fields} />
+        <ContentForm portal={portal} draft={draft} onChange={setDraft} errors={error?.fields} />
         <Alert>{error?.message}</Alert>
         <Button type="submit" tone="primary" disabled={busy}>
           Create draft

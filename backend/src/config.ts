@@ -12,7 +12,7 @@ const schema = z.object({
   ADMIN_API_KEY: z.string().default(''),
   /** holds staff sessions; without it they are in memory */
   REDIS_URL: z.string().default(''),
-  /** where marketing's images go; without a bucket, uploads are off */
+  /** where the content's images go; without a bucket, uploads are off */
   S3_BUCKET: z.string().default(''),
   AWS_REGION: z.string().default('ap-south-1'),
   TRUST_PROXY: z

@@ -17,8 +17,7 @@ const ACTIONS = [
   'user.revoke_sessions',
   'content.create',
   'content.create_version',
-  'content.edit_marketing',
-  'content.edit_agronomy',
+  'content.edit_blog',
   'content.edit_admin',
   'content.submit',
   'content.approve',
@@ -33,8 +32,10 @@ const ACTIONS = [
   'document.attach',
   'document.detach',
   'lead.update_status',
+  'product.create',
+  'product.update',
 ]
-const TABLES = ['users', 'content_items', 'documents', 'leads']
+const TABLES = ['users', 'content_items', 'documents', 'leads', 'products']
 const NONE = { action: '', targetTable: '', from: '', to: '', actor: null as { id: string; name: string } | null, page: 1 }
 
 /** Midnight at the start of a day (plus some days), in the reader's time zone. */

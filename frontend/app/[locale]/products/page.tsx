@@ -5,6 +5,10 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Catalogue from '@/components/sections/Catalogue'
 import { routing } from '@/i18n/routing'
 import { alternates } from '@/lib/i18n/metadata'
+import { getProductCards } from '@/lib/products'
+
+// any other first segment is a 404
+export const dynamicParams = false
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -27,6 +31,7 @@ export default async function ProductsPage({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) return null
   setRequestLocale(locale)
   const t = await getTranslations('catalogue')
+  const products = await getProductCards()
 
   return (
     <section className="pt-40 pb-20" id="products">
@@ -43,7 +48,7 @@ export default async function ProductsPage({ params }: Props) {
           </p>
         </div>
 
-        <Catalogue />
+        <Catalogue products={products} />
       </div>
     </section>
   )

@@ -6,13 +6,14 @@ import { config } from './config.js'
 import { prisma } from './db.js'
 import { errorHandler, notFound } from './lib/errors.js'
 import { adminRouter } from './routes/admin/index.js'
-import { agronomyRouter } from './routes/agronomy.js'
 import { authRouter } from './routes/auth.js'
+import { blogRouter } from './routes/blog.js'
 import { localesRouter } from './routes/locales.js'
-import { marketingRouter } from './routes/marketing.js'
 import { marketsRouter } from './routes/markets.js'
 import { notificationsRouter } from './routes/notifications.js'
+import { postsRouter } from './routes/posts.js'
 import { pricesRouter } from './routes/prices.js'
+import { manageProductsRouter, productsRouter } from './routes/products.js'
 import { rulesRouter } from './routes/rules.js'
 import { translationsRouter } from './routes/translations.js'
 
@@ -38,13 +39,15 @@ export function createApp() {
   app.use('/api/locale-rules', rulesRouter)
   app.use('/api/markets', marketsRouter)
   app.use('/api/prices', pricesRouter)
+  app.use('/api/products', productsRouter)
+  app.use('/api/posts', postsRouter)
 
   // the staff portals (frontend/app/portal)
   app.use('/api/auth', authRouter)
   app.use('/api/notifications', notificationsRouter)
   app.use('/api/admin', adminRouter)
-  app.use('/api/marketing', marketingRouter)
-  app.use('/api/agronomy', agronomyRouter)
+  app.use('/api/blog', blogRouter)
+  app.use('/api/manage/products', manageProductsRouter)
 
   app.use(notFound)
   app.use(errorHandler)

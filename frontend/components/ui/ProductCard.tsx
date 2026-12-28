@@ -3,10 +3,10 @@
 import { useLocale, useTranslations } from 'next-intl'
 
 import { ArrowRight } from '@/components/ui/icons'
-import { productSlug } from '@/data/products'
 import { getPathname } from '@/i18n/navigation'
 
 export interface ProductCardProps {
+  slug: string
   name: string
   /** category label shown above the name */
   tag: string
@@ -19,6 +19,7 @@ export interface ProductCardProps {
 }
 
 export default function ProductCard({
+  slug,
   name,
   tag,
   note,
@@ -26,7 +27,6 @@ export default function ProductCard({
   showLink = false,
   delay = 0,
 }: ProductCardProps) {
-  const slug = productSlug(name)
   const locale = useLocale()
   const t = useTranslations('catalogue')
 

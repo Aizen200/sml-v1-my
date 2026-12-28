@@ -7,7 +7,10 @@
     "productNotFoundTitle": "Продукт не найден | SML Limited",
     "productTitle": "{name} — {category} | SML Limited",
     "productDescriptionWithComposition": "{name}: {composition}. {category} от SML Limited.",
-    "productDescription": "{name} — {category} от SML Limited."
+    "productDescription": "{name} — {category} от SML Limited.",
+    "blogTitle": "Блог | SML Limited",
+    "blogDescription": "Истории с полей, советы по выращиванию культур и новости SML Limited.",
+    "postNotFoundTitle": "Статья не найдена | SML Limited"
   },
   "language": {
     "label": "Язык",
@@ -30,6 +33,7 @@
       "about": "О компании",
       "business": "Направления",
       "solutions": "Решения",
+      "blog": "Блог",
       "contact": "Контакты"
     },
     "india": "Индия",
@@ -326,7 +330,8 @@
         "heading": "О компании",
         "purpose": "Миссия и ценности",
         "business": "Направления бизнеса",
-        "careers": "Карьера"
+        "careers": "Карьера",
+        "blog": "Блог"
       },
       "solutions": {
         "heading": "Наши решения",
@@ -479,5 +484,19 @@
       "message": "СООБЩЕНИЕ",
       "thanks": "Спасибо."
     }
+  },
+  "blog": {
+    "eyebrow": "Блог и новости",
+    "title": "Истории и новости SML",
+    "sub": "Истории с полей, советы по выращиванию культур и новости компании от наших специалистов.",
+    "empty": "Статей пока нет. Загляните к нам позже.",
+    "readMore": "Читать далее",
+    "types": {
+      "STORY": "История",
+      "NEWS": "Новость"
+    },
+    "back": "Вернуться в блог",
+    "notFound": "Статья не найдена",
+    "gallery": "Фотографии"
   }
 }

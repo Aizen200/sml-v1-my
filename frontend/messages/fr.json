@@ -7,7 +7,10 @@
     "productNotFoundTitle": "Produit introuvable | SML Limited",
     "productTitle": "{name} — {category} | SML Limited",
     "productDescriptionWithComposition": "{name} : {composition}. {category} de SML Limited.",
-    "productDescription": "{name}, {category} de SML Limited."
+    "productDescription": "{name}, {category} de SML Limited.",
+    "blogTitle": "Blog | SML Limited",
+    "blogDescription": "Récits de terrain, conseils de culture et actualités de SML Limited.",
+    "postNotFoundTitle": "Article introuvable | SML Limited"
   },
   "language": {
     "label": "Langue",
@@ -30,6 +33,7 @@
       "about": "À propos",
       "business": "Nos activités",
       "solutions": "Nos solutions",
+      "blog": "Blog",
       "contact": "Contact"
     },
     "india": "Inde",
@@ -326,7 +330,8 @@
         "heading": "À propos",
         "purpose": "Notre mission et nos valeurs",
         "business": "Nos activités",
-        "careers": "Carrières"
+        "careers": "Carrières",
+        "blog": "Blog"
       },
       "solutions": {
         "heading": "Nos solutions",
@@ -479,5 +484,19 @@
       "message": "MESSAGE",
       "thanks": "Merci."
     }
+  },
+  "blog": {
+    "eyebrow": "Blog et actualités",
+    "title": "Récits et actualités de SML",
+    "sub": "Récits de terrain, conseils de culture et actualités de l’entreprise, par nos équipes.",
+    "empty": "Aucun article pour le moment. Revenez bientôt.",
+    "readMore": "Lire la suite",
+    "types": {
+      "STORY": "Récit",
+      "NEWS": "Actualité"
+    },
+    "back": "Retour au blog",
+    "notFound": "Article introuvable",
+    "gallery": "Images"
   }
 }

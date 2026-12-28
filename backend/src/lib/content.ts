@@ -34,8 +34,8 @@ export interface ContentFilters {
 }
 
 /** Items, most recently changed first, each with its newest version. */
-export async function listContent({ page, limit, type, status }: ContentFilters, types?: ContentType[]) {
-  const where: Prisma.ContentItemWhereInput = { type: type ?? (types && { in: types }), status }
+export async function listContent({ page, limit, type, status }: ContentFilters, types?: readonly ContentType[]) {
+  const where: Prisma.ContentItemWhereInput = { type: type ?? (types && { in: [...types] }), status }
   const [rows, total] = await prisma.$transaction([
     prisma.contentItem.findMany({
       where,
@@ -51,9 +51,9 @@ export async function listContent({ page, limit, type, status }: ContentFilters,
 }
 
 /** One item with every version, its text and its reviews, newest first, and its current documents. */
-export async function getContent(id: string, types?: ContentType[]) {
+export async function getContent(id: string, types?: readonly ContentType[]) {
   const item = await prisma.contentItem.findFirst({
-    where: { id, type: types && { in: types } },
+    where: { id, type: types && { in: [...types] } },
     select: {
       ...itemFields,
       documents: {

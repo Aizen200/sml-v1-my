@@ -3,8 +3,8 @@
  *
  *   npm run admin:create -- you@example.com "Your Name"
  *
- * A role after the name makes that kind of account instead: BRAND_MARKETING or
- * AGRONOMY.
+ * A role after the name makes that kind of account instead: BLOG_MANAGER or
+ * PRODUCT_MANAGER.
  *
  * It asks for the password, or reads ADMIN_PASSWORD where there is no terminal.
  * For an email that already exists it sets a new password and makes sure the
@@ -28,7 +28,7 @@ async function askPassword(): Promise<string> {
 async function main() {
   const [email, fullName, roleName = 'ADMIN'] = process.argv.slice(2)
   if (!email || !fullName) {
-    throw new Error('Usage: npm run admin:create -- you@example.com "Your Name" [ADMIN | BRAND_MARKETING | AGRONOMY]')
+    throw new Error('Usage: npm run admin:create -- you@example.com "Your Name" [ADMIN | BLOG_MANAGER | PRODUCT_MANAGER]')
   }
   const role = roleEnum.safeParse(roleName).data
   if (!role) throw new Error(`Unknown role "${roleName}": use ${roleEnum.options.join(', ')}`)

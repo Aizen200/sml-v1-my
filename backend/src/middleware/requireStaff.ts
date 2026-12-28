@@ -65,11 +65,11 @@ export const requireStaff: RequestHandler = async (req, res, next) => {
   next()
 }
 
-/** Requires a role. Goes after requireStaff. */
+/** Requires one of these roles. Goes after requireStaff. */
 export const requireRole =
-  (role: RoleName): RequestHandler =>
+  (...allowed: RoleName[]): RequestHandler =>
   (req, _res, next) => {
-    if (!staffOf(req).roles.includes(role)) throw new HttpError(403, 'Your role does not have access to this')
+    if (!staffOf(req).roles.some((role) => allowed.includes(role))) throw new HttpError(403, 'Your role does not have access to this')
     next()
   }
 

@@ -11,8 +11,7 @@ export type AuditAction =
   | 'user.revoke_sessions'
   | 'content.create'
   | 'content.create_version'
-  | 'content.edit_marketing'
-  | 'content.edit_agronomy'
+  | 'content.edit_blog'
   | 'content.edit_admin'
   | 'content.submit'
   | 'content.approve'
@@ -27,6 +26,8 @@ export type AuditAction =
   | 'document.attach'
   | 'document.detach'
   | 'lead.update_status'
+  | 'product.create'
+  | 'product.update'
 
 /** Who is making a change. */
 export interface Actor {
@@ -42,7 +43,7 @@ export async function audit(
   tx: Prisma.TransactionClient,
   actor: Actor,
   action: AuditAction,
-  target: { table: 'users' | 'content_items' | 'documents' | 'leads'; id: string },
+  target: { table: 'users' | 'content_items' | 'documents' | 'leads' | 'products'; id: string },
   data: { old?: Prisma.InputJsonObject; new?: Prisma.InputJsonObject } = {},
 ): Promise<void> {
   await tx.auditLog.create({

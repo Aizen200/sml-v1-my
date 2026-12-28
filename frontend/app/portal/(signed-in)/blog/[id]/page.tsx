@@ -4,11 +4,12 @@ import { useParams } from 'next/navigation'
 import { useState } from 'react'
 
 import CommentModal from '@/components/portal/CommentModal'
-import MarketingForm, { toBody, toDraft } from '@/components/portal/MarketingForm'
+import ContentForm, { toBody, toDraft } from '@/components/portal/ContentForm'
 import { Alert, Badge, Button, Card, label, PageHead } from '@/components/portal/ui'
+import ViewPost from '@/components/portal/ViewPost'
 import { Fields, History } from '@/components/portal/VersionView'
 import { api, useAction, useApi } from '@/lib/portal/api'
-import { needsAgronomy, type Content } from '@/lib/portal/types'
+import type { Content } from '@/lib/portal/types'
 
 function Editor({ content, onSaved }: { content: Content; onSaved: () => void }) {
   const newest = content.versions[0]
@@ -19,7 +20,7 @@ function Editor({ content, onSaved }: { content: Content; onSaved: () => void })
   const changed = JSON.stringify(draft) !== JSON.stringify(saved)
 
   const save = async () => {
-    await api(`/marketing/content/${content.id}/versions/${newest.id}`, { method: 'PATCH', body: toBody(draft) })
+    await api(`/blog/content/${content.id}/versions/${newest.id}`, { method: 'PATCH', body: toBody(draft) })
     setSaved(draft)
     onSaved()
   }
@@ -33,7 +34,7 @@ function Editor({ content, onSaved }: { content: Content; onSaved: () => void })
         }}
       >
         <Card title={`Edit version ${newest.versionNumber} (${newest.languageCode})`}>
-          <MarketingForm portal="/marketing" draft={draft} onChange={setDraft} errors={error?.fields} />
+          <ContentForm portal="/blog" draft={draft} onChange={setDraft} errors={error?.fields} />
           <Alert>{error?.message}</Alert>
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" tone="primary" disabled={busy || !changed}>
@@ -53,7 +54,7 @@ function Editor({ content, onSaved }: { content: Content; onSaved: () => void })
           max={500}
           onClose={() => setSubmitting(false)}
           onSend={async (comment) => {
-            await api(`/marketing/content/${content.id}/submit`, { method: 'POST', body: { versionId: newest.id, comment } })
+            await api(`/blog/content/${content.id}/submit`, { method: 'POST', body: { versionId: newest.id, comment } })
             onSaved()
           }}
         />
@@ -62,9 +63,9 @@ function Editor({ content, onSaved }: { content: Content; onSaved: () => void })
   )
 }
 
-export default function MarketingItemPage() {
+export default function BlogItemPage() {
   const { id } = useParams<{ id: string }>()
-  const { data, error, reload } = useApi<{ content: Content }>(`/marketing/content/${id}`)
+  const { data, error, reload } = useApi<{ content: Content }>(`/blog/content/${id}`)
   const { busy, error: failed, run } = useAction()
 
   if (!data) return error ? <Alert>{error}</Alert> : <p>Loading…</p>
@@ -77,13 +78,14 @@ export default function MarketingItemPage() {
   return (
     <>
       <PageHead title={newest.title} note={`${label(content.type)} · /${content.slug}`}>
+        <ViewPost content={content} />
         {(content.status === 'PUBLISHED' || (open && !editable)) && (
           <Button
             tone="primary"
             disabled={busy}
             onClick={() =>
               void run(async () => {
-                await api(`/marketing/content/${id}/versions`, { method: 'POST', body: {} })
+                await api(`/blog/content/${id}/versions`, { method: 'POST', body: {} })
                 reload()
               })
             }
@@ -96,7 +98,7 @@ export default function MarketingItemPage() {
             disabled={busy}
             onClick={() =>
               void run(async () => {
-                await api(`/marketing/content/${id}/submit`, { method: 'POST', body: { versionId: newest.id } })
+                await api(`/blog/content/${id}/submit`, { method: 'POST', body: { versionId: newest.id } })
                 reload()
               })
             }
@@ -118,12 +120,7 @@ export default function MarketingItemPage() {
         <Editor key={newest.id} content={content} onSaved={reload} />
       ) : (
         <Card title={`Version ${newest.versionNumber} (${newest.languageCode})`}>
-          <Fields version={newest} side="marketing" />
-        </Card>
-      )}
-      {needsAgronomy(content.type) && (
-        <Card title="Technical details (edited by agronomy)">
-          <Fields version={newest} side="agronomy" />
+          <Fields version={newest} side="text" />
         </Card>
       )}
       <History content={content} />

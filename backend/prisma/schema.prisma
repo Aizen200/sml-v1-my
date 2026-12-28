@@ -126,14 +126,39 @@ model ProductPrice {
   @@map("product_prices")
 }
 
+/// A product in the website's catalogue. Edits show on the website within a minute.
+model Product {
+  id          String   @id @default(uuid()) @db.Uuid
+  /// the end of its web address, and what product_prices refers to; never changes
+  slug        String   @unique @db.VarChar(80)
+  name        String   @db.VarChar(80)
+  /// from productCategoryEnum in src/schemas/index.ts. It is listed under each
+  /// of them; the first is the one shown on its own page.
+  categories  String[]
+  /// empty when there is no picture
+  imageUrl    String   @default("") @map("image_url")
+  note        String   @default("")
+  composition String   @default("")
+  packs       String[]
+  benefits    String[]
+  /// hidden products stay here but not on the website
+  isPublished Boolean  @default(true) @map("is_published")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([isPublished, sortOrder])
+  @@map("products")
+}
+
 // ---------------------------------------------------------------------------
 // Staff portals — accounts, content approval, documents, leads, audit trail
 // ---------------------------------------------------------------------------
 
 enum RoleName {
   ADMIN
-  BRAND_MARKETING
-  AGRONOMY
+  BLOG_MANAGER
+  PRODUCT_MANAGER
 
   @@map("role_name")
 }
@@ -141,7 +166,7 @@ enum RoleName {
 enum ContentStatus {
   DRAFT
   SUBMITTED
-  AGRONOMY_APPROVED
+  APPROVED
   PUBLISHED
   REJECTED
 
@@ -269,7 +294,7 @@ model ContentVersion {
   versionNumber Int       @map("version_number")
   languageCode  String    @default("en") @map("language_code") @db.VarChar(8)
   title         String
-  /// marketing and agronomy fields together; each role can only write its own
+  /// the text and, for crops and solutions, the technical details
   payload       Json
   /// when it last went live. Once set the version can't be edited any more, so
   /// rolling back always brings back text that was approved.

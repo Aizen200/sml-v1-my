@@ -7,11 +7,11 @@ import { z } from 'zod'
 
 // ---------- shared ----------
 
-export const roleEnum = z.enum(['ADMIN', 'BRAND_MARKETING', 'AGRONOMY'])
+export const roleEnum = z.enum(['ADMIN', 'BLOG_MANAGER', 'PRODUCT_MANAGER'])
 export const contentTypeEnum = z.enum(['PRODUCT', 'CROP', 'SOLUTION', 'INNOVATION', 'STORY', 'NEWS', 'PAGE'])
-/** the types that carry technical claims, so agronomy must approve them */
-export const agronomyTypeEnum = z.enum(['PRODUCT', 'CROP', 'SOLUTION'])
-export const contentStatusEnum = z.enum(['DRAFT', 'SUBMITTED', 'AGRONOMY_APPROVED', 'PUBLISHED', 'REJECTED'])
+/** what the blog manager looks after */
+export const blogTypeEnum = z.enum(['STORY', 'NEWS'])
+export const contentStatusEnum = z.enum(['DRAFT', 'SUBMITTED', 'APPROVED', 'PUBLISHED', 'REJECTED'])
 export const approvalDecisionEnum = z.enum(['PENDING', 'APPROVED', 'REJECTED'])
 export const leadTypeEnum = z.enum(['ENQUIRY', 'PARTNER', 'CAREER', 'NEWSLETTER'])
 export const leadStatusEnum = z.enum(['NEW', 'IN_PROGRESS', 'CONTACTED', 'CLOSED'])
@@ -36,21 +36,29 @@ const contentFilters = pagination.extend({
 })
 export const listContentSchema = z.object({ query: contentFilters })
 
-// ---------- payloads: which fields each role may write ----------
+// ---------- payloads ----------
 
-export const marketingPayloadSchema = z
+/** where an uploaded picture is kept — see presignImage() in src/lib/media.ts */
+export const IMAGE_KEY = /^content\/\d{4}\/[0-9a-f-]{36}\.(jpg|png|webp|avif)$/
+/** an uploaded picture, or the address of one elsewhere */
+const pictureRef = z.union(
+  [z.string().regex(IMAGE_KEY), z.url({ protocol: /^https$/ }).max(500)],
+  'Use a full address starting with https://',
+)
+
+export const textPayloadSchema = z
   .object({
     summary: z.string().max(500).optional(),
     storyBody: z.string().optional(),
-    heroImageKey: z.string().optional(),
-    galleryKeys: z.array(z.string()).optional(),
+    heroImageKey: z.union([z.literal(''), pictureRef], 'Use a full address starting with https://').optional(),
+    galleryKeys: z.array(pictureRef).max(30).optional(),
     seoTitle: z.string().max(70).optional(),
     seoDescription: z.string().max(160).optional(),
     blocks: z.array(z.record(z.string(), z.unknown())).optional(),
   })
   .strict()
 
-export const agronomyPayloadSchema = z
+export const technicalPayloadSchema = z
   .object({
     activeIngredients: z.array(z.string()).optional(),
     dose: z.string().max(300).optional(),
@@ -62,8 +70,8 @@ export const agronomyPayloadSchema = z
   })
   .strict()
 
-/** an admin may write both halves */
-export const adminPayloadSchema = marketingPayloadSchema.extend(agronomyPayloadSchema.shape).strict()
+/** both halves, for the types that have technical details */
+export const adminPayloadSchema = textPayloadSchema.extend(technicalPayloadSchema.shape).strict()
 
 // ---------- signing in (/api/auth) ----------
 
@@ -240,11 +248,16 @@ export const listAuditLogsSchema = z.object({
   }),
 })
 
-// ---------- BRAND_MARKETING (/api/marketing) ----------
+// ---------- BLOG_MANAGER (/api/blog) ----------
 
-export const createDraftSchema = z.object({
+export const listBlogSchema = z.object({
+  query: contentFilters.extend({ type: blogTypeEnum.optional() }),
+})
+
+
+export const createBlogDraftSchema = z.object({
   body: z.object({
-    type: contentTypeEnum,
+    type: blogTypeEnum,
     slug: z
       .string()
       .min(2)
@@ -252,25 +265,28 @@ export const createDraftSchema = z.object({
       .regex(/^[a-z0-9-]+$/, 'Use lower-case letters, numbers and hyphens'),
     languageCode: z.string().default('en'),
     title: z.string().trim().min(2).max(150),
-    payload: marketingPayloadSchema,
+    payload: textPayloadSchema,
   }),
 })
 
-export const updateMarketingVersionSchema = z.object({
+export const updateBlogVersionSchema = z.object({
   params: z.object({ id: uuid, versionId: uuid }),
   body: z.object({
     title: z.string().trim().min(2).max(150).optional(),
-    payload: marketingPayloadSchema,
+    payload: textPayloadSchema,
   }),
 })
 
-/** the same two requests from an admin, who may fill in the technical fields too */
+/** the same two requests from an admin: any type but products, which have their own table */
 export const createAdminDraftSchema = z.object({
-  body: createDraftSchema.shape.body.extend({ payload: adminPayloadSchema }),
+  body: createBlogDraftSchema.shape.body.extend({
+    type: contentTypeEnum.exclude(['PRODUCT']),
+    payload: adminPayloadSchema,
+  }),
 })
 export const updateAdminVersionSchema = z.object({
-  params: updateMarketingVersionSchema.shape.params,
-  body: updateMarketingVersionSchema.shape.body.extend({ payload: adminPayloadSchema }),
+  params: updateBlogVersionSchema.shape.params,
+  body: updateBlogVersionSchema.shape.body.extend({ payload: adminPayloadSchema }),
 })
 
 export const createVersionSchema = z.object({
@@ -312,35 +328,48 @@ export const presignSchema = z.object({
   }),
 })
 
-// ---------- AGRONOMY (/api/agronomy) ----------
+// ---------- ADMIN and PRODUCT_MANAGER (/api/manage/products) ----------
 
-export const listQueueSchema = z.object({
-  query: pagination.extend({ status: approvalDecisionEnum.default('PENDING') }),
-})
+/** the website has a translated name for each of these: `categories` in its messages */
+export const productCategoryEnum = z.enum([
+  'insecticide',
+  'other-insecticide',
+  'fungicide',
+  'herbicide',
+  'fertiliser',
+  'biological',
+  'pgr',
+])
 
-export const listAgronomyContentSchema = z.object({
-  query: contentFilters.extend({ type: agronomyTypeEnum.optional() }),
-})
+const productBody = z
+  .object({
+    name: z.string().trim().min(2).max(80),
+    /** the first is the one shown on the product's own page */
+    categories: z
+      .array(productCategoryEnum)
+      .min(1, 'Choose at least one category')
+      .refine((list) => new Set(list).size === list.length, 'A category is listed twice'),
+    imageUrl: z.union([z.literal(''), z.url({ protocol: /^https$/ }).max(500)], 'Use a full address starting with https://'),
+    note: z.string().trim().max(300),
+    composition: z.string().trim().max(500),
+    packs: z.array(z.string().trim().min(1).max(40)).max(30),
+    benefits: z.array(z.string().trim().min(1).max(400)).max(30),
+    isPublished: z.boolean(),
+  })
+  .strict()
 
-export const updateAgronomyVersionSchema = z.object({
-  params: z.object({ id: uuid, versionId: uuid }),
-  body: z.object({
-    payload: agronomyPayloadSchema,
+export const listProductsSchema = z.object({
+  query: pagination.extend({
+    search: z.string().trim().max(80).optional(),
+    category: productCategoryEnum.optional(),
+    isPublished: z
+      .enum(['true', 'false'])
+      .transform((v) => v === 'true')
+      .optional(),
   }),
 })
-
-export const approveRequestSchema = z.object({
-  params: z.object({ approvalId: uuid }),
-  body: z
-    .object({
-      comment: z.string().max(500).optional(),
-    })
-    .prefault({}),
-})
-
-export const rejectRequestSchema = z.object({
-  params: z.object({ approvalId: uuid }),
-  body: z.object({
-    comment: z.string().trim().min(5).max(1000),
-  }),
+export const createProductSchema = z.object({ body: productBody })
+export const updateProductSchema = z.object({
+  params: z.object({ id: uuid }),
+  body: productBody.partial(),
 })

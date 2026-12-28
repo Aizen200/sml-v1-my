@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useMemo, useState, useSyncExternalStore } from 'react'
 
-import { PRODUCTS, type ProductCategory } from '@/data/products'
+import { productsIn, type Product, type ProductCategory } from '@/data/products'
 import ProductCard from '@/components/ui/ProductCard'
 
 type TabKey = 'all' | ProductCategory
@@ -34,7 +34,7 @@ const subscribeToHash = (onChange: () => void) => {
 const getHash = () => window.location.hash.slice(1)
 const getServerHash = () => ''
 
-export default function Catalogue() {
+export default function Catalogue({ products }: { products: Product[] }) {
   const t = useTranslations()
   const hash = useSyncExternalStore(subscribeToHash, getHash, getServerHash)
 
@@ -43,17 +43,17 @@ export default function Catalogue() {
   const active: TabKey = picked ?? (isTabKey(hash) ? hash : 'all')
 
   const counts = useMemo(() => {
-    const totals = { all: PRODUCTS.length } as Record<TabKey, number>
+    const totals = { all: products.length } as Record<TabKey, number>
     for (const tab of TABS) {
       if (tab.key === 'all') continue
-      totals[tab.key] = PRODUCTS.filter((p) => p.cat === tab.key).length
+      totals[tab.key] = productsIn(products, tab.key).length
     }
     return totals
-  }, [])
+  }, [products])
 
   const visible = useMemo(
-    () => (active === 'all' ? PRODUCTS : PRODUCTS.filter((p) => p.cat === active)),
-    [active],
+    () => (active === 'all' ? products : productsIn(products, active)),
+    [active, products],
   )
 
   return (
@@ -83,9 +83,10 @@ export default function Catalogue() {
       <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(216px,1fr))] gap-3 sm:gap-[1.1rem]">
         {visible.map((product, i) => (
           <ProductCard
-            key={product.name}
+            key={product.slug}
+            slug={product.slug}
             name={product.name}
-            tag={t(`categories.${product.cat}`)}
+            tag={t(`categories.${active === 'all' ? product.cats[0] : active}`)}
             note={product.note}
             img={product.img}
             showLink

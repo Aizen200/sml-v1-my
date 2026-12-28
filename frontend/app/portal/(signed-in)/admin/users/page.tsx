@@ -7,7 +7,7 @@ import { Alert, Badge, Button, dateOnly, Field, Filter, INPUT, label, Modal, Pag
 import { api, query, useAction, useApi } from '@/lib/portal/api'
 import type { Page, Role, StaffUser } from '@/lib/portal/types'
 
-const ROLES: Role[] = ['ADMIN', 'BRAND_MARKETING', 'AGRONOMY']
+const ROLES: Role[] = ['ADMIN', 'BLOG_MANAGER', 'PRODUCT_MANAGER']
 
 const isPending = (user: StaffUser) => !user.isActive && user.roles.length === 0
 
