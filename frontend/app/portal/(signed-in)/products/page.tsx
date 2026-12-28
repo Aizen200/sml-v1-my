@@ -4,9 +4,10 @@ import Link from 'next/link'
 import { useState } from 'react'
 
 import { categoryName } from '@/components/portal/ProductForm'
-import { Badge, dateTime, INPUT, PageHead, Pager, Table } from '@/components/portal/ui'
+import { useMe } from '@/components/portal/Shell'
+import { Alert, Button, dateTime, INPUT, PageHead, Pager, Table } from '@/components/portal/ui'
 import { PRODUCT_CATEGORIES } from '@/data/products'
-import { query, useApi } from '@/lib/portal/api'
+import { api, query, useAction, useApi } from '@/lib/portal/api'
 import type { Page, StaffProduct } from '@/lib/portal/types'
 
 const LABEL = 'text-xs font-semibold text-[#193174]'
@@ -15,11 +16,27 @@ const CONTROL = `${INPUT} mt-1 min-w-36 font-normal`
 export default function ProductsPage() {
   const [filters, setFilters] = useState({ search: '', category: '', isPublished: '', page: 1 })
   const set = (changes: Partial<typeof filters>) => setFilters({ ...filters, page: 1, ...changes })
-  const { data, error, loading } = useApi<Page<StaffProduct>>(`/manage/products${query(filters)}`)
+  const { data, error, loading, reload } = useApi<Page<StaffProduct>>(`/manage/products${query(filters)}`)
+  const { busy, error: failed, run } = useAction()
+  const isAdmin = useMe().roles.includes('ADMIN')
+
+  /** `leaves`: the row won't be in this list any more, and the last one takes its page with it. */
+  const change = (request: () => Promise<unknown>, leaves: boolean) =>
+    run(async () => {
+      await request()
+      if (leaves && data?.items.length === 1 && filters.page > 1) setFilters({ ...filters, page: filters.page - 1 })
+      else reload()
+    })
+  const setShown = (product: StaffProduct, isPublished: boolean) =>
+    change(() => api(`/manage/products/${product.id}`, { method: 'PATCH', body: { isPublished } }), filters.isPublished !== '')
+  const remove = (product: StaffProduct) => {
+    if (!window.confirm(`Delete ${product.name} for good? This can't be undone. To only take it off the website, choose Hidden instead.`)) return
+    void change(() => api(`/manage/products/${product.id}`, { method: 'DELETE' }), true)
+  }
 
   return (
     <>
-      <PageHead title="Products" note="The products shown on the website. Open one to edit it.">
+      <PageHead title="Products" note="Choose Shown or Hidden to put a product on the website or take it off. Open one to edit it.">
         <Link href="/portal/products/new" className="rounded-lg bg-[#43791f] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#365f1a]">
           Add a product
         </Link>
@@ -49,7 +66,8 @@ export default function ProductsPage() {
           </select>
         </label>
       </div>
-      <Table head={['Product', 'Categories', 'Composition', 'Website', 'Last changed']} loading={loading} error={error} empty={!data?.items.length && 'No products match.'}>
+      <Alert>{failed?.message}</Alert>
+      <Table head={['Product', 'Categories', 'Composition', 'Website', 'Last changed', ...(isAdmin ? ['Actions'] : [])]} loading={loading} error={error} empty={!data?.items.length && 'No products match.'}>
         {data?.items.map((product) => (
           <tr key={product.id}>
             <td>
@@ -67,9 +85,27 @@ export default function ProductsPage() {
             <td>{product.categories.map(categoryName).join(', ')}</td>
             <td>{product.composition}</td>
             <td>
-              <Badge value={product.isPublished ? 'PUBLISHED' : 'HIDDEN'}>{product.isPublished ? 'Shown' : 'Hidden'}</Badge>
+              <select
+                aria-label={`${product.name} on the website`}
+                value={String(product.isPublished)}
+                disabled={busy}
+                onChange={(e) => void setShown(product, e.target.value === 'true')}
+                className={`cursor-pointer rounded-lg border px-2 py-1 text-sm font-semibold ${
+                  product.isPublished ? 'border-[#43791f]/40 bg-[#43791f]/12 text-[#365f1a]' : 'border-[#193174]/25 bg-[#193174]/8 text-[#193174]'
+                }`}
+              >
+                <option value="true">Shown</option>
+                <option value="false">Hidden</option>
+              </select>
             </td>
             <td className="whitespace-nowrap">{dateTime(product.updatedAt)}</td>
+            {isAdmin && (
+              <td>
+                <Button tone="danger" disabled={busy} onClick={() => remove(product)}>
+                  Delete
+                </Button>
+              </td>
+            )}
           </tr>
         ))}
       </Table>

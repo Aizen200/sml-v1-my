@@ -118,3 +118,24 @@ manageProductsRouter.patch('/:id', async (req, res) => {
   })
   res.json({ product })
 })
+
+/** For good, unlike hiding it. The audit trail keeps everything it said. */
+manageProductsRouter.delete('/:id', requireRole('ADMIN'), async (req, res) => {
+  const { id } = parseRequest(idParamSchema, req).params
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM products WHERE id = ${id}::uuid FOR UPDATE`
+    const product = await tx.product.findUnique({ where: { id }, omit: { id: true, createdAt: true, updatedAt: true } })
+    if (!product) throw new HttpError(404, 'Product not found')
+    await tx.product.delete({ where: { id } })
+    // or a new product with the same address would take over the old prices
+    const prices = await tx.productPrice.findMany({
+      where: { productSlug: product.slug },
+      select: { marketCode: true, packSize: true, amount: true },
+    })
+    await tx.productPrice.deleteMany({ where: { productSlug: product.slug } })
+    await audit(tx, actorOf(req), 'product.delete', { table: 'products', id }, {
+      old: { ...product, prices: prices.map((price) => ({ ...price, amount: price.amount.toString() })) },
+    })
+  })
+  res.status(204).end()
+})

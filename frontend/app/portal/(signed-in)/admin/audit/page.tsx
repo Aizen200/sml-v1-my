@@ -26,6 +26,7 @@ const ACTIONS = [
   'content.schedule',
   'content.unpublish',
   'content.rollback',
+  'content.delete',
   'document.create',
   'document.replace',
   'document.update',
@@ -34,6 +35,7 @@ const ACTIONS = [
   'lead.update_status',
   'product.create',
   'product.update',
+  'product.delete',
 ]
 const TABLES = ['users', 'content_items', 'documents', 'leads', 'products']
 const NONE = { action: '', targetTable: '', from: '', to: '', actor: null as { id: string; name: string } | null, page: 1 }

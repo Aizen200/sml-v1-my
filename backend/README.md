@@ -94,6 +94,7 @@ API so that the sign-in cookie is first-party. What each route accepts is in
 | PATCH | `/users/:id/roles`, `/disable`, `/enable` | disabling ends every session at once |
 | GET | `/content`, `/content/:id` | list (`?status=&type=`), one with its versions |
 | POST, PATCH | `/content`, `/content/:id/versions`, `/content/:id/versions/:versionId` | create and edit, text and technical details alike |
+| DELETE | `/content/:id` | delete an item with all its versions |
 | PUT, DELETE | `/content/:id/documents/:documentId` | attach and detach a document |
 | POST | `/content/:id/publish`, `/schedule`, `/reject`, `/unpublish`, `/rollback` | see the workflow below |
 | GET, POST | `/documents` | list (`?type=`), add a file already uploaded with `/documents/presign` |
@@ -114,12 +115,14 @@ API so that the sign-in cookie is first-party. What each route accepts is in
 | **PRODUCT_MANAGER or ADMIN** | `/api/manage/products` | |
 | GET, POST | `/` | list (`?search=&category=&isPublished=`), add |
 | GET, PATCH | `/:id` | one product; send only the fields to change |
+| DELETE | `/:id` | admins only |
 
 **Products** have a table of their own and no approval step: a saved change shows
 on the website within a minute or so, and is in the audit trail with the old
 values. A product's `slug` is made from its first name and never changes, because
-its web address and its prices depend on it. There is no delete; hide it with
-`isPublished: false`. While the API can't be reached, the website keeps showing
+its web address and its prices depend on it. Hide one with
+`isPublished: false`; deleting is for good, though the audit trail keeps its
+details. `products:import` brings back deleted products that are in its file. While the API can't be reached, the website keeps showing
 the products it last loaded.
 
 **Workflow** (`src/lib/workflow.ts`). Content goes

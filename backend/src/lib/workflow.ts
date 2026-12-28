@@ -370,6 +370,34 @@ export async function rollback(actor: Actor, id: string, versionId: string): Pro
   })
 }
 
+/** Deletes an item for good, live or not. The audit trail keeps its text. */
+export async function deleteContent(actor: Actor, id: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const item = await lockItem(tx, id)
+    const versions = await tx.contentVersion.findMany({
+      where: { contentItemId: id },
+      orderBy: { versionNumber: 'asc' },
+      select: { id: true, versionNumber: true, languageCode: true, title: true, payload: true, createdById: true },
+    })
+    await audit(tx, actor, 'content.delete', target(id), {
+      old: {
+        type: item.type,
+        slug: item.slug,
+        status: item.status,
+        publishedVersionId: item.publishedVersionId,
+        versions: versions as unknown as Prisma.InputJsonArray,
+      },
+    })
+    // a version that is live or scheduled can't be deleted while the item points at it
+    await tx.contentItem.update({ where: { id }, data: { publishedVersionId: null, ...NO_SCHEDULE } })
+    await tx.contentItem.delete({ where: { id } })
+    const newest = versions.at(-1)
+    if (newest) {
+      await notifyUser(tx, newest.createdById, actor.id, { title: 'Deleted by an admin', message: `“${newest.title}” was deleted.` })
+    }
+  })
+}
+
 // ---------- scheduled publishing ----------
 
 /** Publishes everything whose scheduled time has come. Returns how many it did. */

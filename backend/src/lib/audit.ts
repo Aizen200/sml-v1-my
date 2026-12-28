@@ -19,6 +19,7 @@ export type AuditAction =
   | 'content.schedule'
   | 'content.unpublish'
   | 'content.rollback'
+  | 'content.delete'
   | 'document.create'
   | 'document.replace'
   | 'document.update'
@@ -27,6 +28,7 @@ export type AuditAction =
   | 'lead.update_status'
   | 'product.create'
   | 'product.update'
+  | 'product.delete'
 
 /** Who is making a change. */
 export interface Actor {

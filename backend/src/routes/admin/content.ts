@@ -6,6 +6,7 @@ import { parseRequest } from '../../lib/validate.js'
 import {
   createDraft,
   createVersion,
+  deleteContent,
   editAsAdmin,
   publish,
   rejectAsAdmin,
@@ -40,6 +41,11 @@ contentRouter.get('/:id', async (req, res) => {
 contentRouter.post('/', async (req, res) => {
   const id = await createDraft(actorOf(req), parseRequest(createAdminDraftSchema, req).body)
   res.status(201).json({ content: await getContent(id) })
+})
+
+contentRouter.delete('/:id', async (req, res) => {
+  await deleteContent(actorOf(req), parseRequest(idParamSchema, req).params.id)
+  res.status(204).end()
 })
 
 contentRouter.patch('/:id/versions/:versionId', async (req, res) => {
