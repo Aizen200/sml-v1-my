@@ -44,7 +44,7 @@ here, then re-run the seed.
 | `npm run db:migrate` | create a migration from schema changes and apply it |
 | `npm run db:deploy` | apply existing migrations (production) |
 | `npm run db:seed` | load data from the website's files |
-| `npm run admin:create -- you@example.com "Your Name"` | create the first admin, or reset an admin's password |
+| `npm run admin:create -- you@example.com "Your Name"` | create the first admin, or reset a password; add `BRAND_MARKETING` or `AGRONOMY` at the end for those roles |
 | `npm run db:studio` | browse the tables in Prisma Studio |
 
 ## Endpoints
@@ -120,8 +120,9 @@ item can be a `DRAFT` while its older version is still live. A version that has
 been published can't be edited, only copied into a new one. Each item has one
 live version, in one language.
 
-**Sessions** are kept in Redis (`REDIS_URL`) for 12 hours. Without it they are in
-memory in development, and sign-in is off in production.
+**Sessions** last 12 hours. They are kept in Redis when `REDIS_URL` is set, and
+otherwise in the server's memory: then every restart or deploy signs everyone
+out, and only one server instance can run.
 
 **Scheduled publishing** is checked every 30 seconds by the server itself, so it
 only happens while the server is running.
@@ -165,7 +166,7 @@ product with no price in the visitor's region shows no price on the site.
 
 ## Deploying
 
-Set `NODE_ENV=production`, `REDIS_URL` and the `S3_`/`AWS_` settings in
+Set `NODE_ENV=production`, optionally `REDIS_URL`, and the `S3_`/`AWS_` settings in
 `.env.example`, then run `npm run build`, `npm run db:deploy` and
 `npm start`. Behind a proxy or CDN you control, set `TRUST_PROXY=true` so the
 caller's IP is read from `X-Forwarded-For`.

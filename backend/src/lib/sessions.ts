@@ -5,8 +5,8 @@ import { config } from '../config.js'
 import { HttpError } from './errors.js'
 
 /**
- * Staff sessions, held in Redis so that they expire by themselves and can all
- * be revoked at once when an account is disabled.
+ * Staff sessions, held in Redis, or in memory when REDIS_URL is not set. They
+ * expire by themselves, and can all be revoked at once when an account is disabled.
  *
  *   sml:session:<hash>        → user id
  *   sml:user-sessions:<user>  → set of that user's session hashes
@@ -79,10 +79,18 @@ function redisStore(url: string): Store {
   }
 }
 
-/** For development without Redis. Sessions end when the server restarts. */
+/**
+ * Without Redis. Everyone is signed out when the server restarts, and it only
+ * works with a single server, since each would have sessions of its own.
+ */
 function memoryStore(): Store {
   const sessions = new Map<string, { userId: string; expires: number }>()
   const attempts = new Map<string, { count: number; expires: number }>()
+  // Redis drops expired entries by itself; here they would pile up
+  setInterval(() => {
+    const now = Date.now()
+    for (const map of [sessions, attempts]) for (const [key, { expires }] of map) if (expires <= now) map.delete(key)
+  }, 10 * 60_000).unref()
   return {
     async add(hash, userId) {
       sessions.set(hash, { userId, expires: Date.now() + SESSION_TTL_SECONDS * 1000 })
@@ -116,22 +124,16 @@ function memoryStore(): Store {
   }
 }
 
-function openStore(): Store | null {
+function openStore(): Store {
   if (config.REDIS_URL) return redisStore(config.REDIS_URL)
-  if (config.isProduction) {
-    // the public API still has to start, so only the staff routes are refused
-    console.warn('REDIS_URL is not set: the staff portals are disabled')
-    return null
-  }
-  console.warn('REDIS_URL is not set: keeping staff sessions in memory (development only)')
+  console.warn('REDIS_URL is not set: keeping staff sessions in memory, so a restart signs everyone out')
   return memoryStore()
 }
 
 const store = openStore()
 
-/** Runs a store operation, answering 503 when there is no working store behind it. */
+/** Runs a store operation, answering 503 when the store can't be reached. */
 async function withStore<T>(run: (store: Store) => Promise<T>): Promise<T> {
-  if (!store) throw new HttpError(503, 'Staff sign-in is disabled: REDIS_URL is not set')
   try {
     return await run(store)
   } catch (error) {
@@ -155,4 +157,4 @@ export const revokeSessions = (userId: string) => withStore((s) => s.removeAll(u
 export const countAttempt = (key: string, windowSeconds: number) =>
   withStore((s) => s.countAttempt(key, windowSeconds))
 export const clearAttempts = (key: string) => withStore((s) => s.clearAttempts(key))
-export const closeSessions = async () => store?.close()
+export const closeSessions = async () => store.close()

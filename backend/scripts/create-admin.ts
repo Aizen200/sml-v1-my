@@ -3,16 +3,19 @@
  *
  *   npm run admin:create -- you@example.com "Your Name"
  *
+ * A role after the name makes that kind of account instead: BRAND_MARKETING or
+ * AGRONOMY.
+ *
  * It asks for the password, or reads ADMIN_PASSWORD where there is no terminal.
  * For an email that already exists it sets a new password and makes sure the
- * account is an active admin, which is also the way back in after a lost one.
+ * account is active with that role, which is also the way back in after a lost one.
  */
 import { createInterface } from 'node:readline/promises'
 
 import { prisma } from '../src/db.js'
 import { hashPassword } from '../src/lib/password.js'
 import { closeSessions, revokeSessions } from '../src/lib/sessions.js'
-import { createUserSchema } from '../src/schemas/index.js'
+import { createUserSchema, roleEnum } from '../src/schemas/index.js'
 
 async function askPassword(): Promise<string> {
   if (process.env.ADMIN_PASSWORD) return process.env.ADMIN_PASSWORD
@@ -23,12 +26,16 @@ async function askPassword(): Promise<string> {
 }
 
 async function main() {
-  const [email, fullName] = process.argv.slice(2)
+  const [email, fullName, roleName = 'ADMIN'] = process.argv.slice(2)
   if (!email || !fullName) {
-    throw new Error('Usage: npm run admin:create -- you@example.com "Your Name"')
+    throw new Error('Usage: npm run admin:create -- you@example.com "Your Name" [ADMIN | BRAND_MARKETING | AGRONOMY]')
   }
+  const role = roleEnum.safeParse(roleName).data
+  if (!role) throw new Error(`Unknown role "${roleName}": use ${roleEnum.options.join(', ')}`)
+  console.log(`${role} account for ${email}`)
+
   const parsed = createUserSchema.safeParse({
-    body: { email, fullName, password: await askPassword(), roles: ['ADMIN'] },
+    body: { email, fullName, password: await askPassword(), roles: [role] },
   })
   if (!parsed.success) {
     throw new Error(parsed.error.issues.map((i) => `${String(i.path.at(-1))}: ${i.message}`).join('\n'))
@@ -46,19 +53,19 @@ async function main() {
         isActive: true,
         roles: {
           connectOrCreate: {
-            where: { userId_role: { userId: existing.id, role: 'ADMIN' } },
-            create: { role: 'ADMIN' },
+            where: { userId_role: { userId: existing.id, role } },
+            create: { role },
           },
         },
       },
     })
-    console.log(`${address} already existed: password replaced, account active with the ADMIN role`)
+    console.log(`${address} already existed: password replaced, account active with the ${role} role`)
     await revokeSessions(existing.id).catch(() => {
       console.warn('Could not reach Redis, so sessions already open stay valid until they expire')
     })
   } else {
-    await prisma.user.create({ data: { email: address, fullName: body.fullName, passwordHash, roles: { create: { role: 'ADMIN' } } } })
-    console.log(`Created admin ${address}`)
+    await prisma.user.create({ data: { email: address, fullName: body.fullName, passwordHash, roles: { create: { role } } } })
+    console.log(`Created ${role} ${address}`)
   }
 }
 
