@@ -3,7 +3,6 @@ import createMiddleware from 'next-intl/middleware'
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { LOCALE_COOKIE, routing, type Locale } from '@/i18n/routing'
-import { API_URL } from '@/lib/api'
 import { countryFrom, localeForPlace, regionFrom } from '@/lib/i18n/detect'
 import { DEFAULT_MARKETS, MARKET_COOKIE, marketForCountry } from '@/lib/i18n/markets'
 
@@ -14,108 +13,37 @@ import { DEFAULT_MARKETS, MARKET_COOKIE, marketForCountry } from '@/lib/i18n/mar
  *
  *  1. Every page opens in the visitor's language — `/` and `/en` both go to
  *     `/mr` from Maharashtra, `/pt` from Brazil — until they pick one from the
- *     language menu, which wins for as long as they stay in that country. Search engines are never moved
- *     off a language URL, or they could only index the one for their country.
+ *     language menu, which wins from then on, wherever they are. Search engines
+ *     are never moved off a language URL, or they could only index the one for
+ *     their country.
  *  2. A visitor without a region cookie gets one — the market (currency,
  *     contact details) their country belongs to.
  *
- * Both answers come from the backend's /api/detect and are remembered in a
- * cookie with the place they were for, so the backend is asked again only when
- * the visitor's place changes, or once a day. If the backend is slow or down,
- * the same rules run here from the bundled config, so a visitor is never stuck
- * waiting on it.
+ * The country is the one Vercel puts on the request (x-vercel-ip-country), and
+ * the rules are in lib/i18n/config.ts. It is worked out afresh on each request,
+ * with no call to the backend, so a changed location shows on the next page.
  *
  * In development, `?country=BR` (and `?country=IN&region=MH` for a state)
- * stands in for the CDN's geo headers.
+ * stands in for Vercel's headers.
  */
 
-/**
- * A first-visit redirect shouldn't wait longer than this on the backend. In
- * development the backend looks up this machine's own location, often through
- * a VPN, so it gets longer.
- */
-const DETECT_TIMEOUT_MS = process.env.NODE_ENV === 'production' ? 800 : 3500
+const DEV = process.env.NODE_ENV === 'development'
+/** logs each decision and puts it in an x-locale-debug response header */
+const DEBUG = DEV || process.env.LOCALE_DEBUG === '1'
+
 /** a detected region is a guess, so it is re-checked monthly; a picked one lasts a year */
 const DETECTED_MARKET_MAX_AGE = 60 * 60 * 24 * 30
-
-/** what was detected, and for where: `<place>.<locale>.<market>.<day>` */
+/** the market that was detected, which tells it apart from one the visitor chose */
 const DETECTED_COOKIE = 'NEXT_DETECTED'
-/** the place recorded for the development stand-ins, so they last past the redirect */
-const STAND_IN = 'test'
-const STAND_IN_MAX_AGE = 60 * 10
 
 const BOT = /bot|crawl|spider|slurp|externalhit|preview|lighthouse|whatsapp|embedly/i
-
-/** headers the backend needs to see the visitor as this server saw them */
-const FORWARDED = [
-  'accept-language',
-  'x-forwarded-for',
-  'x-real-ip',
-  'x-vercel-ip-country',
-  'x-vercel-ip-country-region',
-  'cf-ipcountry',
-  'cf-region-code',
-  'cloudfront-viewer-country',
-  'cloudfront-viewer-country-region',
-]
-
-interface Visitor {
-  /** null leaves the choice to next-intl, which reads the browser's languages */
-  locale: Locale | null
-  market: string
-  /** false when the backend didn't answer, so the next page asks it again */
-  fromBackend: boolean
-}
-
-async function detectVisitor(request: NextRequest, preferred?: Locale): Promise<Visitor> {
-  const { searchParams } = request.nextUrl
-  const dev = process.env.NODE_ENV !== 'production'
-  const devCountry = dev ? searchParams.get('country')?.toUpperCase() : undefined
-  const devRegion = dev ? searchParams.get('region')?.toUpperCase() : undefined
-
-  // 1. ask the backend
-  try {
-    const params = new URLSearchParams()
-    if (preferred) params.set('preferred', preferred)
-    if (devCountry) params.set('country', devCountry)
-    if (devCountry && devRegion) params.set('region', devRegion)
-
-    const headers = new Headers()
-    for (const name of FORWARDED) {
-      const value = request.headers.get(name)
-      if (value) headers.set(name, value)
-    }
-
-    const res = await fetch(`${API_URL}/api/detect?${params}`, {
-      headers,
-      cache: 'no-store',
-      signal: AbortSignal.timeout(DETECT_TIMEOUT_MS),
-    })
-    if (res.ok) {
-      const data = (await res.json()) as { locale?: string; market?: string }
-      if (hasLocale(routing.locales, data.locale) && data.market) {
-        return { locale: data.locale, market: data.market, fromBackend: true }
-      }
-    }
-  } catch {
-    // timed out or unreachable — fall through to the local rules
-  }
-
-  // 2. the same rules, from the config bundled with the site
-  const country = devCountry || countryFrom(request.headers)
-  const region = devCountry ? devRegion : regionFrom(request.headers)
-  return {
-    locale: preferred ?? localeForPlace(country, region),
-    market: marketForCountry(country, DEFAULT_MARKETS).code,
-    fromBackend: false,
-  }
-}
 
 /** next-intl's middleware, sending URLs without a language to `locale`. */
 const intlMiddleware = (locale: Locale | null) =>
   createMiddleware({
     ...routing,
     defaultLocale: locale ?? routing.defaultLocale,
+    // with no locale to go by, next-intl reads the browser's languages
     localeDetection: locale === null,
     // only the language menu may set the cookie — next-intl would otherwise also
     // store the language of any page visited, and that would outrank detection
@@ -123,18 +51,6 @@ const intlMiddleware = (locale: Locale | null) =>
     // the pages already carry hreflang links, with full language tags
     alternateLinks: false,
   })
-
-interface Detected {
-  place: string
-  locale: Locale
-  market: string
-  day: string
-}
-
-function readDetected(request: NextRequest): Detected | null {
-  const [place, locale, market, day] = request.cookies.get(DETECTED_COOKIE)?.value.split('.') ?? []
-  return hasLocale(routing.locales, locale) && market && day ? { place, locale, market, day } : null
-}
 
 /**
  * Whether a URL that names a language may be swapped for the visitor's own: a
@@ -144,36 +60,19 @@ function readDetected(request: NextRequest): Detected | null {
 const isPageVisit = (request: NextRequest) =>
   request.headers.get('sec-fetch-dest') === 'document' && !BOT.test(request.headers.get('user-agent') ?? '')
 
-export async function proxy(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl
   const urlLocale = pathname.split('/')[1]
   const hasLanguage = hasLocale(routing.locales, urlLocale)
-  const market = request.cookies.get(MARKET_COOKIE)?.value
-  const last = readDetected(request)
-  const country = countryFrom(request.headers)
 
-  // a pick holds in the country it was made in: `last` was recorded on the page
-  // the menu was used from, so a different country (or no record) retires it
+  const standIn = DEV ? searchParams.get('country')?.toUpperCase() : undefined
+  const country = standIn || countryFrom(request.headers)
+  const region = standIn ? searchParams.get('region')?.toUpperCase() : regionFrom(request.headers)
+
   const pick = request.cookies.get(LOCALE_COOKIE)?.value
-  const sameCountry = last !== null && (last.place === STAND_IN || last.place.split('-')[0] === (country ?? ''))
-  const picked = sameCountry && hasLocale(routing.locales, pick) ? pick : undefined
+  const picked = hasLocale(routing.locales, pick) ? pick : null
+  const locale = picked ?? localeForPlace(country, region)
   const mayMove = hasLanguage && !picked && isPageVisit(request)
-
-  // language in the URL, region known, and nobody to move — nothing to detect
-  if (hasLanguage && market && !mayMove) return intlMiddleware(null)(request)
-
-  const dev = process.env.NODE_ENV !== 'production'
-  const standIn = dev && searchParams.has('country')
-  const place = standIn ? STAND_IN : country ? `${country}-${regionFrom(request.headers) ?? ''}` : ''
-  const day = String(Math.floor(Date.now() / 86_400_000))
-
-  const remembered =
-    last && !picked && !standIn && last.day === day &&
-    // with no place header, development asks every time so a VPN switch shows
-    ((dev && last.place === STAND_IN) || (last.place === place && (place !== '' || !dev)))
-  const visitor: Visitor = remembered
-    ? { locale: last.locale, market: last.market, fromBackend: false }
-    : await detectVisitor(request, picked)
 
   // the development stand-ins shouldn't follow the visitor into the redirect
   if (standIn && (!hasLanguage || mayMove)) {
@@ -182,38 +81,38 @@ export async function proxy(request: NextRequest) {
   }
 
   let response: NextResponse
-  if (mayMove && visitor.locale && visitor.locale !== urlLocale) {
+  if (mayMove && locale && locale !== urlLocale) {
     const url = request.nextUrl.clone()
-    url.pathname = `/${visitor.locale}${pathname.slice(urlLocale.length + 1)}`
+    url.pathname = `/${locale}${pathname.slice(urlLocale.length + 1)}`
     response = NextResponse.redirect(url)
   } else {
-    response = intlMiddleware(visitor.locale)(request)
-  }
-  // a redirect depends on who is asking, so no cache may reuse it
-  if (response.headers.has('location')) {
-    response.headers.set('Cache-Control', 'private, no-store')
-    response.headers.set('Vary', 'Accept-Language, Cookie')
+    response = intlMiddleware(locale)(request)
   }
 
   // a region the visitor chose themselves stays; one that was detected follows them
-  if (!market || (last && market === last.market && market !== visitor.market)) {
-    response.cookies.set(MARKET_COOKIE, visitor.market, {
-      path: '/',
-      maxAge: DETECTED_MARKET_MAX_AGE,
-      sameSite: 'lax',
-    })
+  const market = request.cookies.get(MARKET_COOKIE)?.value
+  const recorded = request.cookies.get(DETECTED_COOKIE)?.value
+  // until January 2027 this cookie was `<place>.<locale>.<market>.<day>`
+  const lastDetected = recorded?.split('.')[2] ?? recorded
+  const detected = marketForCountry(country, DEFAULT_MARKETS).code
+  if (!market || (country && market === lastDetected && market !== detected)) {
+    const options = { path: '/', maxAge: DETECTED_MARKET_MAX_AGE, sameSite: 'lax' } as const
+    response.cookies.set(MARKET_COOKIE, detected, options)
+    response.cookies.set(DETECTED_COOKIE, detected, { ...options, httpOnly: true })
   }
-  if (!picked && !remembered) {
-    // the place is always recorded, but day 0 makes the next page ask the backend again
-    const asked = visitor.fromBackend || standIn
-    const value = [place, visitor.locale ?? routing.defaultLocale, visitor.market, asked ? day : '0'].join('.')
-    response.cookies.set(DETECTED_COOKIE, value, {
-      path: '/',
-      maxAge: standIn ? STAND_IN_MAX_AGE : DETECTED_MARKET_MAX_AGE,
-      sameSite: 'lax',
-      httpOnly: true,
-    })
-    if (pick) response.cookies.delete(LOCALE_COOKIE)
+
+  // these depend on who is asking, so no cache may hand them to someone else
+  const redirected = response.headers.has('location')
+  if (redirected || response.headers.has('set-cookie')) {
+    response.headers.set('Cache-Control', 'private, no-store')
+  }
+  if (redirected) response.headers.set('Vary', 'X-Vercel-IP-Country, Accept-Language, Cookie')
+
+  if (DEBUG) {
+    const source = picked ? 'picked' : locale ? 'country' : 'browser'
+    const decision = `country=${country ?? '-'} region=${region ?? '-'} locale=${locale ?? '-'} source=${source} market=${detected}`
+    response.headers.set('x-locale-debug', decision)
+    console.log(`[locale] ${pathname} ${decision} -> ${response.headers.get('location') ?? 'no redirect'}`)
   }
   return response
 }

@@ -2,7 +2,7 @@
   "name": "sml-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "API for the SML website: region detection, languages and translations, stored in PostgreSQL through Prisma.",
+  "description": "API for the SML website: languages, translations, markets and prices, stored in PostgreSQL through Prisma.",
   "type": "module",
   "engines": {
     "node": "^20.19 || ^22.12 || >=24.0"

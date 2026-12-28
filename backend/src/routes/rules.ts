@@ -2,7 +2,6 @@ import { Router } from 'express'
 import { z } from 'zod'
 
 import { prisma } from '../db.js'
-import { invalidateCatalog } from '../lib/catalog.js'
 import { HttpError } from '../lib/errors.js'
 import { requireAdmin } from '../middleware/requireAdmin.js'
 
@@ -40,7 +39,6 @@ rulesRouter.put('/', requireAdmin, async (req, res) => {
     create: { country, region, localeCode: locale, note },
     update: { localeCode: locale, note },
   })
-  invalidateCatalog()
   res.json({ rule })
 })
 
@@ -48,6 +46,5 @@ rulesRouter.delete('/:id', requireAdmin, async (req, res) => {
   const { id } = z.object({ id: z.coerce.number().int().positive() }).parse(req.params)
   const { count } = await prisma.localeRule.deleteMany({ where: { id } })
   if (count === 0) throw new HttpError(404, `No rule with id ${id}`)
-  invalidateCatalog()
   res.status(204).end()
 })

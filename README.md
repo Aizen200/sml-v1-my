@@ -287,7 +287,7 @@ The project is two separate apps, each with its own `package.json`,
 | Folder | What | Stack |
 |---|---|---|
 | `frontend/` | the website | Next.js 16 (App Router), React 19, TypeScript |
-| `backend/` | the API: region detection, translations, markets, prices | Express 5, PostgreSQL, Prisma 7 |
+| `backend/` | the API: translations, markets, prices | Express 5, PostgreSQL, Prisma 7 |
 
 They talk only over HTTP: the website reads `NEXT_PUBLIC_API_URL`
 (`frontend/.env.local`, default `http://localhost:4000`). If the API is down, the
@@ -312,7 +312,11 @@ npm run typecheck
 `frontend/messages/<language>.json`, the language list in
 `frontend/i18n/routing.ts`, and components read it with `useTranslations()`.
 Which state or country gets which language is in `frontend/lib/i18n/config.ts`,
-since next-intl doesn't detect location.
+since next-intl doesn't detect location. `frontend/proxy.ts` reads the country
+from Vercel's `x-vercel-ip-country` header; a language picked from the menu
+(the `NEXT_LOCALE` cookie) always wins. Locally, open `/?country=DE` to stand in
+for a country. Set `LOCALE_DEBUG=1` on Vercel to log each decision and see it in
+an `x-locale-debug` response header.
 
 The file paths below are inside `frontend/`.
 

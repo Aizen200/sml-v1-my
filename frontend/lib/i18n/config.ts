@@ -41,6 +41,8 @@ export const LOCALE_META: Record<
 export const COUNTRY_LOCALE: Record<string, Locale> = {
   // India — English, whatever the browser's language; some states have their own below
   IN: 'en',
+  // the USA — the same
+  US: 'en',
   // Portuguese-speaking — Brazil is where the overseas office is
   BR: 'pt', PT: 'pt', AO: 'pt', MZ: 'pt',
   // Spanish-speaking

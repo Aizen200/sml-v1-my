@@ -1,8 +1,7 @@
 # SML backend
 
-A separate API for the SML website. It decides which language and region a
-visitor should get, and stores the languages, translations, region rules,
-regional settings (markets) and regional prices in PostgreSQL.
+A separate API for the SML website. It stores the languages, translations,
+region rules, regional settings (markets) and regional prices in PostgreSQL.
 
 **Stack:** Node.js · Express 5 · TypeScript · PostgreSQL · Prisma 7
 
@@ -52,7 +51,6 @@ here, then re-run the seed.
 |---|---|---|---|
 | GET | `/health` | — | API and database status |
 | GET | `/api/locales` | — | languages on offer, in menu order |
-| GET | `/api/detect` | — | which language this visitor should get, and why |
 | GET | `/api/translations/:locale` | — | one language's full dictionary (ETag-cached) |
 | PUT | `/api/translations/:locale` | admin | replace a dictionary; rejected unless its structure matches English |
 | GET | `/api/locale-rules` | — | country and state → language rules |
@@ -67,33 +65,14 @@ here, then re-run the seed.
 Admin endpoints need `Authorization: Bearer <ADMIN_API_KEY>`. While no key is
 set, they refuse every request.
 
-### How `/api/detect` decides
+### Where visitors are detected
 
-1. `?preferred=` — a language the visitor already picked (the site's `NEXT_LOCALE` cookie)
-2. their **state**, e.g. Maharashtra → Marathi
-3. their **country**, e.g. Brazil → Portuguese
-4. their browser's `Accept-Language`
-5. the default language (English)
-
-Country and state come from the host's geo headers (Vercel, Cloudflare,
-CloudFront). Without those, the country comes from **IPinfo Lite** if
-`IPINFO_TOKEN` is set, cached in the `ip_lookups` table for 30 days. IPinfo
-Lite gives country only, so state rules need a host that sends geo headers.
-
-On localhost there is no visitor address to look up, so outside production the
-API uses the country this machine's own connection comes out in (from
-Cloudflare's public trace page). Turn on a system-wide VPN and open `/` to see
-the language change; a VPN that is only a browser extension isn't seen.
-
-For testing: `GET /api/detect?country=IN&region=MH`. Outside production,
-`?ip=1.2.3.4` is accepted too.
-
-```json
-{ "locale": "mr", "market": "IN", "reason": "region", "country": "IN", "region": "MH", "countrySource": "header" }
-```
-
-`market` is the region whose `countries` include the visitor's country, or the
-default region (`INTL`) otherwise.
+Not here. The website's proxy (`frontend/proxy.ts`) reads the country Vercel
+puts on each request and applies the rules in `frontend/lib/i18n/config.ts` and
+`frontend/lib/i18n/markets.ts`. The `locale_rules` table and
+`/api/locale-rules` remain as a record, but editing them (or a market's
+`countries`) doesn't change which language or region a visitor gets: change the
+website's files for that.
 
 ### Markets and prices
 
@@ -114,10 +93,10 @@ product with no price in the visitor's region shows no price on the site.
 | `locale_rules` | country (and optional state) → language |
 | `markets` | regions: currency, default language, countries, contact details, website |
 | `product_prices` | price per product, region and pack size |
-| `ip_lookups` | cached IPinfo answers |
+| `ip_lookups` | no longer used (it cached IP lookups for the old detection) |
 
 ## Deploying
 
 Set `NODE_ENV=production`, then run `npm run build`, `npm run db:deploy` and
 `npm start`. Behind a proxy or CDN you control, set `TRUST_PROXY=true` so the
-visitor's IP is read from `X-Forwarded-For`.
+caller's IP is read from `X-Forwarded-For`.

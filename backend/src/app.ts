@@ -5,7 +5,6 @@ import helmet from 'helmet'
 import { config } from './config.js'
 import { prisma } from './db.js'
 import { errorHandler, notFound } from './lib/errors.js'
-import { detectRouter } from './routes/detect.js'
 import { localesRouter } from './routes/locales.js'
 import { marketsRouter } from './routes/markets.js'
 import { pricesRouter } from './routes/prices.js'
@@ -30,7 +29,6 @@ export function createApp() {
   })
 
   app.use('/api/locales', localesRouter)
-  app.use('/api/detect', detectRouter)
   app.use('/api/translations', translationsRouter)
   app.use('/api/locale-rules', rulesRouter)
   app.use('/api/markets', marketsRouter)

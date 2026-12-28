@@ -10,7 +10,6 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   CORS_ORIGINS: z.string().default('http://localhost:3000'),
   ADMIN_API_KEY: z.string().default(''),
-  IPINFO_TOKEN: z.string().default(''),
   TRUST_PROXY: z
     .string()
     .default('false')
