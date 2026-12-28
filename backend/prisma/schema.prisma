@@ -125,3 +125,271 @@ model ProductPrice {
   @@index([marketCode])
   @@map("product_prices")
 }
+
+// ---------------------------------------------------------------------------
+// Staff portals — accounts, content approval, documents, leads, audit trail
+// ---------------------------------------------------------------------------
+
+enum RoleName {
+  ADMIN
+  BRAND_MARKETING
+  AGRONOMY
+
+  @@map("role_name")
+}
+
+enum ContentStatus {
+  DRAFT
+  SUBMITTED
+  AGRONOMY_APPROVED
+  PUBLISHED
+  REJECTED
+
+  @@map("content_status")
+}
+
+enum ContentType {
+  PRODUCT
+  CROP
+  SOLUTION
+  INNOVATION
+  STORY
+  NEWS
+  PAGE
+
+  @@map("content_type")
+}
+
+enum ApprovalDecision {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@map("approval_decision")
+}
+
+enum DocumentType {
+  LABEL
+  SDS
+  DATA_SHEET
+  CERTIFICATION
+  MODEL_3D
+  IMAGE
+  PDF
+
+  @@map("document_type")
+}
+
+enum LeadType {
+  ENQUIRY
+  PARTNER
+  CAREER
+  NEWSLETTER
+
+  @@map("lead_type")
+}
+
+enum LeadStatus {
+  NEW
+  IN_PROGRESS
+  CONTACTED
+  CLOSED
+
+  @@map("lead_status")
+}
+
+/// A member of staff who can sign in to the portals.
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  /// always stored in lower case
+  email        String   @unique
+  /// scrypt, see src/lib/password.ts
+  passwordHash String   @map("password_hash")
+  fullName     String   @map("full_name")
+  isActive     Boolean  @default(true) @map("is_active")
+  /// for two-step sign-in, which is not built yet
+  totpSecret   String?  @map("totp_secret")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  roles          UserRole[]
+  versions       ContentVersion[]  @relation("VersionAuthor")
+  approvals      ApprovalRequest[] @relation("ApprovalReviewer")
+  documents      Document[]        @relation("DocumentUploader")
+  scheduledItems ContentItem[]     @relation("ScheduledBy")
+  auditLogs      AuditLog[]
+  notifications  Notification[]
+
+  @@map("users")
+}
+
+model UserRole {
+  id     String   @id @default(uuid()) @db.Uuid
+  userId String   @map("user_id") @db.Uuid
+  role   RoleName
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role])
+  @@index([role])
+  @@map("user_roles")
+}
+
+/// Something with a publishing life cycle (src/lib/workflow.ts). Its text lives
+/// in its versions.
+model ContentItem {
+  id                 String        @id @default(uuid()) @db.Uuid
+  type               ContentType
+  slug               String        @unique
+  /// where the newest version stands. What visitors see is publishedVersionId,
+  /// which stays live while a newer version is drafted and reviewed.
+  status             ContentStatus @default(DRAFT)
+  publishedVersionId String?       @unique @map("published_version_id") @db.Uuid
+  scheduledPublishAt DateTime?     @map("scheduled_publish_at")
+  /// which version goes live at scheduledPublishAt, and who scheduled it
+  scheduledVersionId String?       @unique @map("scheduled_version_id") @db.Uuid
+  scheduledById      String?       @map("scheduled_by_id") @db.Uuid
+  createdAt          DateTime      @default(now()) @map("created_at")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+
+  versions         ContentVersion[]  @relation("ItemVersions")
+  publishedVersion ContentVersion?   @relation("PublishedVersion", fields: [publishedVersionId], references: [id], onDelete: Restrict)
+  scheduledVersion ContentVersion?   @relation("ScheduledVersion", fields: [scheduledVersionId], references: [id], onDelete: Restrict)
+  scheduledBy      User?             @relation("ScheduledBy", fields: [scheduledById], references: [id], onDelete: Restrict)
+  documents        ContentDocument[]
+
+  @@index([status, type])
+  @@index([scheduledPublishAt])
+  @@map("content_items")
+}
+
+model ContentVersion {
+  id            String    @id @default(uuid()) @db.Uuid
+  contentItemId String    @map("content_item_id") @db.Uuid
+  versionNumber Int       @map("version_number")
+  languageCode  String    @default("en") @map("language_code") @db.VarChar(8)
+  title         String
+  /// marketing and agronomy fields together; each role can only write its own
+  payload       Json
+  /// when it last went live. Once set the version can't be edited any more, so
+  /// rolling back always brings back text that was approved.
+  publishedAt   DateTime? @map("published_at")
+  createdById   String    @map("created_by_id") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  contentItem      ContentItem       @relation("ItemVersions", fields: [contentItemId], references: [id], onDelete: Cascade)
+  publishedForItem ContentItem?      @relation("PublishedVersion")
+  scheduledForItem ContentItem?      @relation("ScheduledVersion")
+  createdBy        User              @relation("VersionAuthor", fields: [createdById], references: [id])
+  approvals        ApprovalRequest[]
+  notifications    Notification[]
+
+  @@unique([contentItemId, versionNumber, languageCode])
+  @@map("content_versions")
+}
+
+model ApprovalRequest {
+  id               String           @id @default(uuid()) @db.Uuid
+  contentVersionId String           @map("content_version_id") @db.Uuid
+  requiredRole     RoleName         @map("required_role")
+  reviewerId       String?          @map("reviewer_id") @db.Uuid
+  status           ApprovalDecision @default(PENDING)
+  /// the submitter's note while pending, then the reviewer's
+  comment          String?
+  createdAt        DateTime         @default(now()) @map("created_at")
+  decidedAt        DateTime?        @map("decided_at")
+
+  contentVersion ContentVersion @relation(fields: [contentVersionId], references: [id], onDelete: Cascade)
+  reviewer       User?          @relation("ApprovalReviewer", fields: [reviewerId], references: [id])
+
+  @@index([requiredRole, status, createdAt])
+  @@index([contentVersionId])
+  @@map("approval_requests")
+}
+
+model Document {
+  id           String       @id @default(uuid()) @db.Uuid
+  type         DocumentType
+  title        String
+  s3Key        String       @unique @map("s3_key")
+  mimeType     String       @map("mime_type")
+  sizeBytes    Int          @map("size_bytes")
+  version      Int          @default(1)
+  isCurrent    Boolean      @default(true) @map("is_current")
+  /// null when it never expires
+  expiryDate   DateTime?    @map("expiry_date")
+  uploadedById String       @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  uploadedBy User              @relation("DocumentUploader", fields: [uploadedById], references: [id])
+  items      ContentDocument[]
+
+  @@index([expiryDate])
+  @@map("documents")
+}
+
+model ContentDocument {
+  contentItemId String @map("content_item_id") @db.Uuid
+  documentId    String @map("document_id") @db.Uuid
+
+  contentItem ContentItem @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+  document    Document    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([contentItemId, documentId])
+  @@map("content_documents")
+}
+
+model Lead {
+  id        String     @id @default(uuid()) @db.Uuid
+  type      LeadType
+  status    LeadStatus @default(NEW)
+  name      String
+  email     String
+  phone     String?
+  company   String?
+  message   String?
+  metadata  Json?
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("leads")
+}
+
+model Notification {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  contentVersionId String?  @map("content_version_id") @db.Uuid
+  title            String
+  message          String
+  isRead           Boolean  @default(false) @map("is_read")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contentVersion ContentVersion? @relation(fields: [contentVersionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+/// Who changed what. A database trigger refuses to update or delete rows.
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorId     String   @map("actor_id") @db.Uuid
+  /// e.g. content.publish — see src/lib/audit.ts
+  action      String
+  targetTable String   @map("target_table")
+  targetId    String   @map("target_id")
+  oldData     Json?    @map("old_data")
+  newData     Json?    @map("new_data")
+  ipAddress   String?  @map("ip_address")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  actor User @relation(fields: [actorId], references: [id])
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([targetTable, targetId])
+  @@map("audit_logs")
+}

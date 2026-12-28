@@ -118,7 +118,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // everything except Next internals, API routes and files with an extension
+  // everything except Next internals, API routes, the staff portal (which has no
+  // languages) and files with an extension
   // (the logo, hero photo, world map and brand film in /public)
-  matcher: ['/((?!_next|api|.*\\..*).*)'],
+  matcher: ['/((?!_next|api|portal(?:/|$)|.*\\..*).*)'],
 }

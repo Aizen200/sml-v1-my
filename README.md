@@ -287,7 +287,7 @@ The project is two separate apps, each with its own `package.json`,
 | Folder | What | Stack |
 |---|---|---|
 | `frontend/` | the website | Next.js 16 (App Router), React 19, TypeScript |
-| `backend/` | the API: translations, markets, prices | Express 5, PostgreSQL, Prisma 7 |
+| `backend/` | the API: translations, markets, prices, staff portals | Express 5, PostgreSQL, Prisma 7 |
 
 They talk only over HTTP: the website reads `NEXT_PUBLIC_API_URL`
 (`frontend/.env.local`, default `http://localhost:4000`). If the API is down, the

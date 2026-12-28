@@ -1,7 +1,8 @@
 # SML backend
 
 A separate API for the SML website. It stores the languages, translations,
-region rules, regional settings (markets) and regional prices in PostgreSQL.
+region rules, regional settings (markets) and regional prices in PostgreSQL, and
+runs the staff portals: accounts, content approval, leads and the audit trail.
 
 **Stack:** Node.js · Express 5 · TypeScript · PostgreSQL · Prisma 7
 
@@ -43,6 +44,7 @@ here, then re-run the seed.
 | `npm run db:migrate` | create a migration from schema changes and apply it |
 | `npm run db:deploy` | apply existing migrations (production) |
 | `npm run db:seed` | load data from the website's files |
+| `npm run admin:create -- you@example.com "Your Name"` | create the first admin, or reset an admin's password |
 | `npm run db:studio` | browse the tables in Prisma Studio |
 
 ## Endpoints
@@ -62,8 +64,67 @@ here, then re-run the seed.
 | PUT | `/api/prices` | admin | set a price: `{ "product": "bulton", "market": "IN", "packSize": "1 kg", "amount": 450 }` |
 | DELETE | `/api/prices/:id` | admin | remove a price |
 
-Admin endpoints need `Authorization: Bearer <ADMIN_API_KEY>`. While no key is
-set, they refuse every request.
+Endpoints marked admin need `Authorization: Bearer <ADMIN_API_KEY>`. While no
+key is set, they refuse every request. The key is separate from staff sign-in below.
+
+### Staff portals
+
+The portals are at `/portal` on the website, which passes these calls on to this
+API so that the sign-in cookie is first-party. What each route accepts is in
+`src/schemas/index.ts`. Lists take `?page=&limit=`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| **Any role** | | |
+| POST | `/api/auth/login`, `/api/auth/logout` | start and end a session |
+| POST | `/api/auth/signup` | ask for an account; it can't sign in until an admin approves it |
+| GET | `/api/auth/me` | who is signed in, and their roles |
+| GET | `/api/notifications` | the latest 20, and how many are unread |
+| PATCH | `/api/notifications/:id/read` | mark one read (`POST /read-all` for all) |
+| **ADMIN** | `/api/admin` | |
+| GET, POST | `/users` | list (`?role=&isActive=&pending=`), create |
+| POST | `/users/:id/approve`, `/decline` | decide on a signup; approving takes its `roles` |
+| POST | `/users/:id/revoke-sessions` | sign them out everywhere |
+| PATCH | `/users/:id/roles`, `/disable`, `/enable` | disabling ends every session at once |
+| GET | `/content`, `/content/:id` | list (`?status=&type=`), one with its versions |
+| POST, PATCH | `/content`, `/content/:id/versions`, `/content/:id/versions/:versionId` | create and edit, marketing and technical fields alike |
+| POST | `/content/:id/submit`, `/approve` | the approval agronomy would otherwise give |
+| PUT, DELETE | `/content/:id/documents/:documentId` | attach and detach a document |
+| POST | `/content/:id/publish`, `/schedule`, `/reject`, `/unpublish`, `/rollback` | see the workflow below |
+| GET, POST | `/documents` | list (`?type=`), add a file already uploaded with `/documents/presign` |
+| POST, PATCH | `/documents/:id/replace`, `/documents/:id` | a new version of the file; change its title or expiry date |
+| GET | `/documents/:id/download` | a link to the file that lasts five minutes |
+| POST | `/media/presign` | an S3 URL to upload one image to |
+| GET | `/documents/expiring?days=30` | current documents running out, or already out |
+| GET | `/leads` | list (`?type=&status=`) |
+| PATCH | `/leads/:id/status` | |
+| GET | `/audit-logs` | list (`?actorId=&action=&targetTable=&from=&to=`) |
+| **BRAND_MARKETING** | `/api/marketing` | |
+| GET, POST | `/content` | list, create a draft |
+| GET | `/content/:id` | one with its versions |
+| PATCH | `/content/:id/versions/:versionId` | edit the marketing fields |
+| POST | `/content/:id/versions` | copy a version into a new draft |
+| POST | `/content/:id/submit` | send for approval |
+| POST | `/media/presign` | an S3 URL to upload one image to |
+| **AGRONOMY** | `/api/agronomy` | |
+| GET | `/queue` | requests to review (`?status=PENDING`) |
+| GET | `/content`, `/content/:id` | products, crops and solutions |
+| PATCH | `/content/:id/versions/:versionId` | edit the technical fields |
+| POST | `/approvals/:approvalId/approve`, `/reject` | rejecting needs a comment |
+
+**Workflow** (`src/lib/workflow.ts`). Products, crops and solutions go
+`DRAFT → SUBMITTED → AGRONOMY_APPROVED → PUBLISHED`; other types skip agronomy.
+Admins can do every step, but none is skipped.
+Either can be sent back as `REJECTED`. `status` is about the newest version, so an
+item can be a `DRAFT` while its older version is still live. A version that has
+been published can't be edited, only copied into a new one. Each item has one
+live version, in one language.
+
+**Sessions** are kept in Redis (`REDIS_URL`) for 12 hours. Without it they are in
+memory in development, and sign-in is off in production.
+
+**Scheduled publishing** is checked every 30 seconds by the server itself, so it
+only happens while the server is running.
 
 ### Where visitors are detected
 
@@ -93,10 +154,18 @@ product with no price in the visitor's region shows no price on the site.
 | `locale_rules` | country (and optional state) → language |
 | `markets` | regions: currency, default language, countries, contact details, website |
 | `product_prices` | price per product, region and pack size |
+| `users`, `user_roles` | staff accounts and their roles |
+| `content_items`, `content_versions` | content and its versions |
+| `approval_requests` | who has to review a version, and what they decided |
+| `documents`, `content_documents` | files with expiry dates, and the content they belong to |
+| `leads` | enquiries |
+| `notifications` | messages shown in the portals |
+| `audit_logs` | who changed what; a trigger refuses updates and deletes |
 | `ip_lookups` | no longer used (it cached IP lookups for the old detection) |
 
 ## Deploying
 
-Set `NODE_ENV=production`, then run `npm run build`, `npm run db:deploy` and
+Set `NODE_ENV=production`, `REDIS_URL` and the `S3_`/`AWS_` settings in
+`.env.example`, then run `npm run build`, `npm run db:deploy` and
 `npm start`. Behind a proxy or CDN you control, set `TRUST_PROXY=true` so the
 caller's IP is read from `X-Forwarded-For`.

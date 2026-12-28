@@ -10,6 +10,11 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   CORS_ORIGINS: z.string().default('http://localhost:3000'),
   ADMIN_API_KEY: z.string().default(''),
+  /** holds staff sessions; without it the portals are off in production */
+  REDIS_URL: z.string().default(''),
+  /** where marketing's images go; without a bucket, uploads are off */
+  S3_BUCKET: z.string().default(''),
+  AWS_REGION: z.string().default('ap-south-1'),
   TRUST_PROXY: z
     .string()
     .default('false')

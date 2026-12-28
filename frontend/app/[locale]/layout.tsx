@@ -9,6 +9,7 @@ import Footer from '@/components/layout/Footer'
 import WhatsAppButton from '@/components/layout/WhatsAppButton'
 import EnquiryProvider from '@/components/enquiry/EnquiryProvider'
 import ScrollReveal from '@/components/ui/ScrollReveal'
+import LocationSync from '@/components/i18n/LocationSync'
 import MarketProvider from '@/components/i18n/MarketProvider'
 import { routing } from '@/i18n/routing'
 import { LOCALE_META } from '@/lib/i18n/config'
@@ -85,6 +86,8 @@ export default async function RootLayout({ children, params }: Props) {
       <body>
         {/* gives client components the active language's messages */}
         <NextIntlClientProvider>
+          {/* follows a change of location while the page is open */}
+          <LocationSync />
           {/* the visitor's region (currency, contact details) — from the backend */}
           <MarketProvider markets={markets}>
             {/* every enquiry button on the site opens the one dialog this provides */}

@@ -5,8 +5,13 @@ import helmet from 'helmet'
 import { config } from './config.js'
 import { prisma } from './db.js'
 import { errorHandler, notFound } from './lib/errors.js'
+import { adminRouter } from './routes/admin/index.js'
+import { agronomyRouter } from './routes/agronomy.js'
+import { authRouter } from './routes/auth.js'
 import { localesRouter } from './routes/locales.js'
+import { marketingRouter } from './routes/marketing.js'
 import { marketsRouter } from './routes/markets.js'
+import { notificationsRouter } from './routes/notifications.js'
 import { pricesRouter } from './routes/prices.js'
 import { rulesRouter } from './routes/rules.js'
 import { translationsRouter } from './routes/translations.js'
@@ -33,6 +38,13 @@ export function createApp() {
   app.use('/api/locale-rules', rulesRouter)
   app.use('/api/markets', marketsRouter)
   app.use('/api/prices', pricesRouter)
+
+  // the staff portals (frontend/app/portal)
+  app.use('/api/auth', authRouter)
+  app.use('/api/notifications', notificationsRouter)
+  app.use('/api/admin', adminRouter)
+  app.use('/api/marketing', marketingRouter)
+  app.use('/api/agronomy', agronomyRouter)
 
   app.use(notFound)
   app.use(errorHandler)
